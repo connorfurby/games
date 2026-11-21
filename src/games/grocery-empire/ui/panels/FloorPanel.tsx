@@ -30,6 +30,7 @@ import { Button, Chip, Meter, Sheet, Stepper, Toggle, SegmentedControl } from '.
 import { MENUS } from '../../content/menus'
 import { PlayFrame, StatusChip, Field } from '../play'
 import { activeFacingBan } from '../../sim/systems/horizonVerbs'
+import { climatePullMul, treatyPullMul } from '../../sim/systems/lateDepth'
 import { FloorRoom } from '../scenes/room'
 import './floor.css'
 import { pct } from '../format'
@@ -141,6 +142,44 @@ function FloorPanelInner() {
               <StatusChip tone="warn" title="A climate guest banned this facing. Swap it to dodge the cut, or wait for the shift to turn.">
                 Guest ban · {FACING_BY_ID[facingBan.tag]?.name ?? facingBan.tag} −
                 {Math.round((1 - climateBanPullMul(s)) * 100)}% pull · {clock(facingBan.until - s.time)}
+              </StatusChip>
+            </div>
+          ) : null}
+          {climatePullMul(s) < 1 ? (
+            <div className="fp-row" role="status">
+              <StatusChip
+                tone="warn"
+                title="Climate aisle starved until you restock from a stocked world on Planets."
+              >
+                Climate starved · −{Math.round((1 - climatePullMul(s)) * 100)}% pull
+              </StatusChip>
+            </div>
+          ) : null}
+          {s.depth?.habitFacingLock && s.time < s.depth.habitFacingLock.until ? (
+            <div className="fp-row" role="status">
+              <StatusChip
+                tone="waiting"
+                title="Posted habit locks this signalware facing. Mismatch kits pull less."
+              >
+                Habit lock ·{' '}
+                {FACING_BY_ID[s.depth.habitFacingLock.facingId]?.name ??
+                  s.depth.habitFacingLock.facingId}{' '}
+                · {clock(s.depth.habitFacingLock.until - s.time)}
+              </StatusChip>
+            </div>
+          ) : null}
+          {treatyPullMul(s) < 1 ? (
+            <div className="fp-row" role="status">
+              <StatusChip tone="warn" title="A hearing banned the treaty facing until the docket cools.">
+                Treaty ban · −{Math.round((1 - treatyPullMul(s)) * 100)}% pull ·{' '}
+                {clock(Math.max(0, (s.depth?.treatyBanUntil ?? 0) - s.time))}
+              </StatusChip>
+            </div>
+          ) : null}
+          {s.rivals?.hullwake && !s.rivals.hullwake.bought && s.categories.reclaim ? (
+            <div className="fp-row" role="status">
+              <StatusChip tone="warn" title="Hullwake Salvage skims reclaim until price-war or buyout.">
+                Hullwake raiding reclaim
               </StatusChip>
             </div>
           ) : null}

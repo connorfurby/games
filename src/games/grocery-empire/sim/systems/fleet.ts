@@ -17,6 +17,7 @@ import { rebootFee, starLoyaltyResist, up } from '../formulas'
 import { clamp, log, round2, setEra, unlockMenu } from '../helpers'
 import { chance } from '../rng'
 import { bargeFreightPerSec } from './lateHubs'
+import { tickCryoRide } from './lateDepth'
 import { ledgerDayLength } from './rivals'
 import {
   syncFleetBiomass,
@@ -718,6 +719,10 @@ export function launchBarge(s: GameState, bargeClass: BargeClass = 'hauler') {
     s.categories.ration = true
     log(s, 'Ration packs unlocked on the flagship.', 'memo')
   }
+  if (!s.categories.cryo) {
+    s.categories.cryo = true
+    log(s, 'Cryo packs unlocked on the flagship.', 'memo')
+  }
   log(s, `${bargeClass} barge #${s.fleet.barges} launched into the dark.`, 'era')
 }
 
@@ -902,6 +907,7 @@ export function era6GateReady(s: GameState): boolean {
   // Pocket clears must come from Pocket Ops trips — no idle / checkbox drain.
   const tripsDone = (s.fleet.trips ?? []).filter((t) => t.status === 'done').length
   const turns = (s.depth?.berthTurnarounds ?? 0) >= DEPTH.berthTurnaroundNeed
+  const cryoOk = (s.depth?.cryoRidesDone ?? 0) >= FLEET.cryoRideNeed
   return (
     pocketsCleared(s) >= FLEET.era6PocketsNeed &&
     tripsDone >= FLEET.era6PocketsNeed &&
@@ -909,7 +915,8 @@ export function era6GateReady(s: GameState): boolean {
     rationFacing &&
     orbitMidCovered(s) &&
     hold &&
-    stars
+    stars &&
+    cryoOk
   )
 }
 
@@ -1227,7 +1234,9 @@ export function tickFleet(s: GameState, dt: number) {
     s.brand = clamp(s.brand + brandSeal * 0.002 * dt, 0, 1)
   }
 
-  // Era 6 gate: 4 pockets + ration facing + Orbit Mid + Hold + stars
+  tickCryoRide(s)
+
+  // Era 6 gate: 4 pockets + ration facing + Orbit Mid + Hold + stars + cryo rides
   if (era6GateReady(s) && s.fleet.launched) {
     if (s.era < 6) {
       setEra(s, 6)

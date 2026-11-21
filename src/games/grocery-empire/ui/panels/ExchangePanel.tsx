@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { MENUS } from '../../content/menus'
-import { PLANET_SKUS, SKU_BY_ID, type PlanetRun } from '../../content/horizon'
+import { LATE_UI_COPY } from '../../content/lateDepthUiCopy'
+import { PLANET_SKUS, SKU_BY_ID, type PlanetRun, type StopPersonality } from '../../content/horizon'
 import { can } from '../../sim/commands'
 import { HORIZON } from '../../sim/balance'
 import {
@@ -17,9 +18,15 @@ import {
 } from '../../sim/systems/horizon'
 import { statMul } from '../../sim/systems/stats'
 import { useGame } from '../GameContext'
-import { Button, Select } from '../kit'
-import type { VerbTrayProps } from '../play'
+import { Button, SegmentedControl, Select } from '../kit'
+import { StatusChip, type VerbTrayProps } from '../play'
 import { clock, money, qty } from '../format'
+
+const BONDED_STAMPS: { id: StopPersonality; label: string }[] = [
+  { id: 'spoil', label: 'Spoil' },
+  { id: 'tariff', label: 'Tariff' },
+  { id: 'delay', label: 'Delay' },
+]
 import { ConfirmModal, type ConfirmSpec } from '../components/ConfirmModal'
 import { HubStage } from '../components/HubStage'
 import { ExchangeScene } from '../horizon/ExchangeScene'
@@ -59,6 +66,7 @@ export function ExchangePanel() {
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [index, setIndex] = useState<number | null>(null)
   const [confirm, setConfirm] = useState<ConfirmSpec | null>(null)
+  const [bondedKind, setBondedKind] = useState<StopPersonality>('spoil')
 
   const worlds = worldChoices(h.planets, [origin, stop, dest])
   const freightCost = circuitFreightCost(s)
@@ -207,6 +215,13 @@ export function ExchangePanel() {
     goalFail = war.ok || buy.ok ? undefined : (buy.reason ?? war.reason)
   }
 
+  const bondedCheck = can(s, { type: 'releaseBonded', kind: bondedKind })
+  const bondedDone = s.depth?.bondedReleases ?? 0
+  const bondedPending = !!s.depth?.bondedPending
+  const showBonded = !!s.categories.bonded
+  const bondedCopy = LATE_UI_COPY['exchange-bonded']
+  const stolenBay = s.depth?.stolenBay ?? -1
+
   const tray: VerbTrayProps = {
     primary: goalPrimary,
     failReason: goalFail,
@@ -219,6 +234,37 @@ export function ExchangePanel() {
               disabled: !standard.ok,
               title: gateTitle(standard, 'File the standard route. It scores 72%.'),
               onClick: fileStandard,
+            },
+          ]
+        : []),
+      ...(() => {
+        const clear = can(s, { type: 'clearHorizonRival', kind: 'keelmark' })
+        return stolenBay >= 0
+          ? [
+              {
+                key: 'clear-keelmark',
+                label: `Clear Keelmark · bay ${stolenBay + 1}`,
+                coachId: 'exchange-keelmark',
+                disabled: !clear.ok,
+                title: gateTitle(clear, 'Reopens the stolen convoy bay without a buyout.'),
+                onClick: () => dispatch({ type: 'clearHorizonRival', kind: 'keelmark' }),
+              },
+            ]
+          : []
+      })(),
+      ...(showBonded
+        ? [
+            {
+              key: 'bonded',
+              label:
+                bondedDone < HORIZON.bondedReleaseNeed ? 'Release bonded' : 'Extra bonded release',
+              fact: `${bondedDone}/${HORIZON.bondedReleaseNeed}`,
+              disabled: !bondedCheck.ok,
+              title: gateTitle(
+                bondedCheck,
+                `${bondedCopy?.tip ?? 'Stamp a bonded crate.'} Current stamp: ${bondedKind}.`,
+              ),
+              onClick: () => dispatch({ type: 'releaseBonded', kind: bondedKind }),
             },
           ]
         : []),
@@ -258,6 +304,34 @@ export function ExchangePanel() {
         ready={goalReady}
         coachId="exchange-goal"
       />
+      {showBonded || stolenBay >= 0 ? (
+        <div className="ge-chip-row" aria-label="Exchange late depth">
+          {bondedPending ? (
+            <StatusChip tone="ready" title="A stop settled — stamp the cage free.">
+              Bonded crate pending
+            </StatusChip>
+          ) : null}
+          {stolenBay >= 0 ? (
+            <StatusChip
+              tone="warn"
+              title="Keelmark stole this convoy bay. Clear it here, or price-war / buy them out on Rivals."
+            >
+              Keelmark · bay {stolenBay + 1} closed
+            </StatusChip>
+          ) : null}
+        </div>
+      ) : null}
+      {showBonded ? (
+        <div className="p6-stack" style={{ gap: '0.35rem' }} data-coach-id="exchange-bonded">
+          <p className="ge-muted">{bondedCopy?.tip ?? 'Pick spoil, tariff, or delay, then release.'}</p>
+          <SegmentedControl
+            aria-label="Bonded stamp"
+            value={bondedKind}
+            onChange={(v) => setBondedKind(v as StopPersonality)}
+            options={BONDED_STAMPS.map((st) => ({ value: st.id, label: st.label }))}
+          />
+        </div>
+      ) : null}
       <p
         className="hz-pocket"
         data-coach-id="exchange-freight"

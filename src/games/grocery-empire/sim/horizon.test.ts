@@ -44,6 +44,7 @@ describe('horizon door and puzzles', () => {
     s.cash = 1e18
     s.depth.stewardId = 1
     s.depth.ledgerStamps = DEPTH.rationLedgerNeed
+    s.depth.hungryDrafts = DEPTH.hungryDraftNeed
     s.board.lastResolvedAt = 1
     expect(run(s, { type: 'continueHorizon' }).ok).toBe(true)
     expect(s.dialogueQueue).toContain('hz-continue-door')
@@ -63,6 +64,7 @@ describe('horizon door and puzzles', () => {
     s.baskets = 88
     s.depth.stewardId = 1
     s.depth.ledgerStamps = DEPTH.rationLedgerNeed
+    s.depth.hungryDrafts = DEPTH.hungryDraftNeed
     s.board.lastResolvedAt = 1
     const check = run(s, { type: 'continueHorizon' })
     expect(check.ok).toBe(true)
@@ -94,6 +96,7 @@ describe('horizon door and puzzles', () => {
     s.depth.surveyShiftOnce = true
     s.depth.practice.planogram = { left: 0, credited: 8 }
     s.horizon.climateServed = HORIZON.climateServeNeed
+    s.depth.climateRestocks = 4
     for (let i = 0; i < 8; i++) {
       s.horizon.planets.push({
         id: PLANETS[i]!.id,
@@ -160,6 +163,7 @@ describe('horizon door and puzzles', () => {
     s.depth.surveyShiftOnce = true
     s.depth.practice.planogram = { left: 0, credited: 0 }
     s.horizon.climateServed = HORIZON.climateServeNeed
+    s.depth.climateRestocks = 4
     for (let i = 0; i < 4; i++) {
       s.horizon.planets.push({
         id: PLANETS[i]!.id,
@@ -177,11 +181,12 @@ describe('horizon door and puzzles', () => {
     expect(s.era).toBe(8)
   })
 
-  it('maybeOpenEras: slow six circuits / fast three', () => {
+  it('maybeOpenEras: slow circuits / fast circuits', () => {
     const slow = createInitialState(13)
     setEra(slow, 8)
     slow.depth.practice.convoy = { left: 0, credited: HORIZON.slowCircuits }
     slow.horizon.settlements = HORIZON.settlementNeed
+    slow.depth.bondedReleases = HORIZON.bondedReleaseNeed
     for (let i = 0; i < HORIZON.slowCircuits; i++) {
       slow.horizon.circuits.push({
         origin: 'pantry',
@@ -201,6 +206,7 @@ describe('horizon door and puzzles', () => {
     setEra(fast, 8)
     fast.depth.practice.convoy = { left: 0, credited: 0 }
     fast.horizon.settlements = HORIZON.settlementNeed
+    fast.depth.bondedReleases = HORIZON.bondedReleaseNeed
     fast.staff.push({
       id: 99,
       role: 'stevedore',
@@ -210,7 +216,7 @@ describe('horizon door and puzzles', () => {
       hiredAt: 0,
       deputy: false,
     })
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < HORIZON.fastCircuits; i++) {
       fast.horizon.circuits.push({
         origin: 'pantry',
         stop: 'cinder',
@@ -327,7 +333,7 @@ describe('horizon door and puzzles', () => {
     raw.version = 7
     delete raw.horizon
     const m = migrate(raw)
-    expect(SAVE_VERSION).toBe(46)
+    expect(SAVE_VERSION).toBe(47)
     expect(m.version).toBe(SAVE_VERSION)
     expect(m.horizon.continued).toBe(false)
     expect(m.horizon.planets).toEqual([])

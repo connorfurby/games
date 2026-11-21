@@ -173,6 +173,10 @@ export function priceWar(s: GameState, id: RivalId) {
     s.depth.rationLine = -1
     log(s, 'Price war eased Ration Board pressure.', 'good')
   }
+  if (id === 'hullwake' && s.categories.reclaim) {
+    for (const b of s.shelf) if (b.cat === 'reclaim') b.qty = Math.floor(b.qty * 0.5)
+    log(s, 'Price war shoved Hullwake off the reclaim aisle.', 'good')
+  }
   if (id === 'megamart' && s.depth?.megaMartTarget) {
     s.depth.megaMartTarget = null
     s.depth.megaMartUntil = 0
@@ -275,11 +279,113 @@ export function tickRivals(s: GameState) {
   tickPennyAisleLock(s)
   tickPennyCounterFlyer(s)
   tickRationBoardWeek(s)
+  tickHullwakeReclaimRaid(s)
   tickHorizonRivalPressure(s)
+}
+
+/** Skim shelf qty for a category; returns units taken. */
+function skimShelfCat(s: GameState, cat: CategoryId, frac: number): number {
+  let skimmed = 0
+  for (const b of s.shelf) {
+    if (b.cat !== cat || b.qty <= 0) continue
+    const take = Math.max(1, Math.floor(b.qty * frac))
+    b.qty -= take
+    skimmed += take
+  }
+  return skimmed
+}
+
+/** Era 6 Hullwake: periodically skims reclaim shelf stock until price-war / buyout. */
+function tickHullwakeReclaimRaid(s: GameState) {
+  if (!s.depth || s.era < 6 || !s.categories.reclaim) return
+  const st = s.rivals?.hullwake
+  if (!st || st.bought) return
+  if (s.depth.hzRivalAt > 0 && s.time - s.depth.hzRivalAt < DEPTH.hzRivalGapSec) return
+  if (!chance(s, DEPTH.hzRivalChancePerSec)) return
+  const skimmed = skimShelfCat(s, 'reclaim', 0.28)
+  if (skimmed <= 0) return
+  // Second pass: spoil leftover reclaim harder (Hungry pressure).
+  if (chance(s, 0.45)) skimShelfCat(s, 'reclaim', 0.12)
+  s.depth.hzRivalAt = s.time
+  log(s, `Hullwake raided reclaim (−${skimmed}). Price-war or restock.`, 'warn')
+}
+
+/** Ongoing skim while a horizon rival lock is live (Penny-depth, not one-line taunt). */
+function tickHorizonRivalOngoing(s: GameState) {
+  if (!s.depth || s.era < 7) return
+  // Same gap as lock/unlock ticks — ongoing skims should pressure, not double-fire.
+  if (s.depth.hzRivalAt > 0 && s.time - s.depth.hzRivalAt < DEPTH.hzRivalGapSec) return
+  if (!chance(s, DEPTH.hzRivalChancePerSec)) return
+
+  if (s.era >= 7 && s.rivals?.drift && !s.rivals.drift.bought && s.depth.driftLockPlanet) {
+    if (s.categories.climate) {
+      const n = skimShelfCat(s, 'climate', 0.22)
+      if (n > 0) {
+        s.depth.hzRivalAt = s.time
+        log(s, `Drift skimmed climate (−${n}) while the probe lock holds.`, 'warn')
+        return
+      }
+    }
+  }
+
+  if (s.era >= 8 && s.rivals?.keelmark && !s.rivals.keelmark.bought && (s.depth.stolenBay ?? -1) >= 0) {
+    if (s.categories.bonded) {
+      const n = skimShelfCat(s, 'bonded', 0.2)
+      if (n > 0) {
+        s.depth.hzRivalAt = s.time
+        log(s, `Keelmark skimmed bonded (−${n}) from the stolen bay.`, 'warn')
+        return
+      }
+    }
+  }
+
+  if (s.era >= 9 && s.rivals?.verdant && !s.rivals.verdant.bought && s.depth.verdantTrait) {
+    if (s.categories.nursery) {
+      const n = skimShelfCat(s, 'nursery', 0.24)
+      if (n > 0) {
+        s.depth.hzRivalAt = s.time
+        log(s, `Verdant undercut ${s.depth.verdantTrait} — nursery −${n}.`, 'warn')
+        return
+      }
+    }
+  }
+
+  if (s.era >= 10 && s.rivals?.static && !s.rivals.static.bought && s.depth.jammedSymbol) {
+    if (s.categories.signalware) {
+      const n = skimShelfCat(s, 'signalware', 0.2)
+      if (n > 0) {
+        s.depth.hzRivalAt = s.time
+        log(s, `Static FM jammed ${s.depth.jammedSymbol} — signalware −${n}.`, 'warn')
+        return
+      }
+    }
+  }
+
+  if (s.era >= 11 && s.rivals?.concord && !s.rivals.concord.bought && hearingSessionOpen(s)) {
+    if (s.categories.treaty) {
+      const n = skimShelfCat(s, 'treaty', 0.18)
+      if (n > 0) {
+        s.depth.hzRivalAt = s.time
+        log(s, `Concord footnotes skimmed treaty (−${n}) mid-hearing.`, 'warn')
+        return
+      }
+    }
+  }
+
+  if (s.era >= 12 && s.rivals?.ration && !s.rivals.ration.bought && (s.depth.rationLine ?? -1) >= 0) {
+    if (s.categories.last) {
+      const n = skimShelfCat(s, 'last', 0.22)
+      if (n > 0) {
+        s.depth.hzRivalAt = s.time
+        log(s, `Ration Board allotted last aisle (−${n}) on line ${(s.depth.rationLine ?? 0) + 1}.`, 'warn')
+      }
+    }
+  }
 }
 
 function tickHorizonRivalPressure(s: GameState) {
   if (!s.depth || s.era < 7) return
+  tickHorizonRivalOngoing(s)
   if (s.depth.hzRivalAt > 0 && s.time - s.depth.hzRivalAt < DEPTH.hzRivalGapSec) return
   if (!chance(s, DEPTH.hzRivalChancePerSec)) return
   const h = s.horizon

@@ -38,6 +38,13 @@ export function deptSeatBlock(s: GameState, role: RoleId): string | null {
   if (role === 'dairyClerk' && !s.categories.dairy) return 'Unlock dairy first.'
   if (role === 'butcher' && !s.categories.meat) return 'Unlock meat first.'
   if (role === 'coldDriver' && s.cold.plants < 1) return 'Build a cold plant first.'
+  if (role === 'cryoTech' && !s.categories.cryo) return 'Unlock cryo first.'
+  if ((role === 'quartermaster' || role === 'stampClerk' || role === 'lawRunner') && !s.categories.reclaim) {
+    return 'Unlock reclaim first.'
+  }
+  if ((role === 'listKeeper' || role === 'rehearsalClerk' || role === 'mutationHand') && !s.categories.last) {
+    return 'Unlock the Last Aisle first.'
+  }
   return null
 }
 

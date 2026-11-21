@@ -8,7 +8,7 @@ import type { RoleId } from '../content/staff'
 import { UPGRADE_BY_ID } from '../content/upgrades'
 import { BUILD_FILTERS, pendingVariantChoice, safePendingVariantId } from '../content/builds'
 import { can, run, type Command } from './commands'
-import { CAPITAL, HORIZON } from './balance'
+import { CAPITAL, DEPTH, HORIZON } from './balance'
 import { attentionCap } from './formulas'
 import { repair } from './invariants'
 import { createInitialState, type GameState } from './state'
@@ -111,6 +111,10 @@ export function campaignCommands(s: GameState, step: number): Command[] {
   for (const v of LATE_VERBS) {
     if (saveCapital && (v.type === 'acquireRegion' || v.type === 'hireLobby')) {
       if (v.type === 'hireLobby' && canWithin(s, v, reserve)) run(s, v)
+      continue
+    }
+    // Cap doors before Cold Permit — extra stores nick stars below coldPermitStarMin.
+    if (v.type === 'openStore' && s.era < 3 && s.stores.length >= DEPTH.matchedStoresNeed) {
       continue
     }
     // Pocket Ops stretch: one Hauler at a time until four pockets clear (parallel is the human path).

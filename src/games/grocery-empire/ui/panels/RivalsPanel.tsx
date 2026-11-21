@@ -4,14 +4,15 @@ import { RIVALS, type RivalDef } from '../../content/rivals'
 import { RIVAL_CHAINS } from '../../sim/balance'
 import { can } from '../../sim/commands'
 import { keelDemandMul } from '../../sim/formulas'
-import type { RivalState } from '../../sim/state'
+import type { GameState, RivalState } from '../../sim/state'
 import { boughtRivalStores, buyoutCost, priceWarCost, rivalDemandMul } from '../../sim/systems/rivals'
-import { keelBuyoutCost } from '../../sim/systems/horizon'
+import { keelBuyoutCost, planetDef } from '../../sim/systems/horizon'
+import { hearingSessionOpen } from '../../sim/systems/horizonCore'
 import { statCut } from '../../sim/systems/stats'
 import '../components/screenPanel.css'
 import { ConfirmModal } from '../components/ConfirmModal'
 import { Button, EmptyState, Sheet } from '../kit'
-import { ActionRow, PlayFrame } from '../play'
+import { ActionRow, PlayFrame, StatusChip } from '../play'
 import { useGame } from '../GameContext'
 import { clock, money } from '../format'
 import { RivalStreetScene } from '../scenes/live/RivalStreetScene'
@@ -164,8 +165,35 @@ function StoreRow({ stores, max, bought }: { stores: number; max: number; bought
   )
 }
 
-function statusLine(s: { time: number }, def: RivalDef, st: RivalState): string {
+/** Active late-depth pressure copy for horizon rivals (Drift → Ration). */
+function pressureLine(s: GameState, def: RivalDef): string | null {
+  const d = s.depth
+  if (!d) return null
+  switch (def.id) {
+    case 'drift':
+      if (!d.driftLockPlanet) return null
+      return `Locks ${planetDef(d.driftLockPlanet)?.name ?? d.driftLockPlanet} featured stock`
+    case 'keelmark':
+      return (d.stolenBay ?? -1) >= 0 ? `Bay ${d.stolenBay + 1} closed on your route` : null
+    case 'verdant':
+      return d.verdantTrait ? `Undercuts ${d.verdantTrait} on the breeding bench` : null
+    case 'static':
+      return d.jammedSymbol ? `Jams the ${d.jammedSymbol} mark on signalware` : null
+    case 'concord':
+      return hearingSessionOpen(s) ? 'Skims treaty while a hearing is open' : null
+    case 'ration':
+      return (d.rationLine ?? -1) >= 0 ? `Pressures list line ${d.rationLine + 1}` : null
+    case 'hullwake':
+      return s.categories.reclaim ? 'Raiding reclaim until price-war or buyout' : null
+    default:
+      return null
+  }
+}
+
+function statusLine(s: GameState, def: RivalDef, st: RivalState): string {
   if (st.bought) return `Yours. ${st.boughtStores} stores now copy your flagship's sales.`
+  const pressure = pressureLine(s, def)
+  if (pressure) return pressure
   if (st.stores >= def.maxStores) return 'At full size. It will not open more stores.'
   if (s.time < st.frozenUntil) return `Licking its wounds: no new stores for ${clock(st.frozenUntil - s.time)}.`
   return `Next store opens in ${clock(Math.max(0, st.nextGrowAt - s.time))}.`
@@ -252,6 +280,30 @@ export function RivalsPanel() {
                     },
                   ]
                 : []),
+              ...(() => {
+                const kind = (
+                  {
+                    drift: 'drift',
+                    keelmark: 'keelmark',
+                    verdant: 'verdant',
+                    static: 'static',
+                    ration: 'ration',
+                  } as const
+                )[activeRival?.id ?? '']
+                if (!kind || !activeRival || !activeSt || activeSt.bought) return []
+                if (!pressureLine(s, activeRival)) return []
+                const clear = can(s, { type: 'clearHorizonRival', kind })
+                return [
+                  {
+                    key: 'clear-pressure',
+                    label: `Clear ${activeRival.name.split(' ')[0]} pressure`,
+                    coachId: 'rivals-clear',
+                    disabled: !clear.ok,
+                    title: clear.ok ? pressureLine(s, activeRival) ?? undefined : clear.reason,
+                    onClick: () => dispatch({ type: 'clearHorizonRival', kind }),
+                  },
+                ]
+              })(),
             ],
           }}
         >
@@ -266,6 +318,26 @@ export function RivalsPanel() {
           {!activeRival && !keelOn ? (
             <EmptyState title="Street quiet" body="No rival has opened near you yet. They show up as the store grows." />
           ) : null}
+          {(() => {
+            const pressures = shown
+              .map((def) => {
+                const st = s.rivals[def.id]
+                if (!st || st.bought) return null
+                const line = pressureLine(s, def)
+                return line ? { id: def.id, name: def.name, line } : null
+              })
+              .filter((x): x is { id: string; name: string; line: string } => !!x)
+            if (pressures.length === 0) return null
+            return (
+              <div className="ge-chip-row" aria-label="Active rival pressure" data-coach-id="rivals-pressure">
+                {pressures.map((p) => (
+                  <StatusChip key={p.id} tone="warn" title={p.line}>
+                    {p.name.split(' ')[0]} · {p.line}
+                  </StatusChip>
+                ))}
+              </div>
+            )
+          })()}
           <p className="ge-muted">
             {cut > 0.001 ? `All rivals together take ${(cut * 100).toFixed(1)}% of your shoppers.` : 'No rival is taking your shoppers right now.'}
             {owned > 0 ? ` Chains you bought add the pull of ${owned.toFixed(1)} extra flagships.` : ''}

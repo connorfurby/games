@@ -1,7 +1,7 @@
 import type { StatId } from './upgrades/stats'
 
 /**
- * The Relic Museum: 525 relics in 21 wings. Relics live outside any run (see
+ * The Relic Museum: 530 relics in 21 wings. Relics live outside any run (see
  * sim/museum.ts) — they survive New Game, Rebrand and hard reset.
  *
  * Chest wings fill from chests; each chest source leans toward one wing, which is
@@ -658,6 +658,10 @@ const ODDITIES: [name: string, glyph: Glyph, flavor: string, rarity: Rarity, fea
   ['Collector’s Monocle', 'eye', 'A hundred relics on the wall.', 'legendary', 'collect100'],
   ['Grand Opening', 'die', 'Opened a hundred chests.', 'legendary', 'chests100'],
   ['Clean Universe', 'planet', 'Cleared every last gram of biomass.', 'legendary', 'universe'],
+  ['Frost Bay Ticket', 'snowflake', 'Rode cryo facings into the hold six times.', 'rare', 'cryo-bay'],
+  ['Hungry Quill', 'feather', 'Drafted Hungry laws eight times at the Hold.', 'rare', 'hungry-draft'],
+  ['Climate Crate', 'crate', 'Restocked a starved climate aisle from a world.', 'uncommon', 'climate-restock'],
+  ['Bonded Stamp', 'scroll', 'Released a bonded crate with a customs stamp.', 'uncommon', 'bonded-release'],
   ['The Curator’s Ring', 'crown', 'Two hundred and fifty relics. The wall is nearly full.', 'mythic', 'collect250'],
 ]
 

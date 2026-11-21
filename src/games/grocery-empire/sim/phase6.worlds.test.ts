@@ -25,7 +25,8 @@ function climateState(): GameState {
   const s = createInitialState(61)
   s.era = 7
   s.time = 1000
-  s.shelf = [{ cat: 'cans', qty: 20, age: 1 }]
+  // climateServeNeed raised under SAVE 47 — keep enough shelf for every serve.
+  s.shelf = [{ cat: 'cans', qty: HORIZON.climateServeNeed * 4, age: 1 }]
   s.depth.facings = { cans: 'tomatoes' }
   const p = PLANETS[0]!
   s.horizon.planets.push({
@@ -124,7 +125,7 @@ describe('climate guest vs facing', () => {
     expect(facingPullMul(s, 'cans')).toBeCloseTo(FACING_BY_ID.beans!.pullMul, 6)
   })
 
-  it('six serves still open the climate gate count with no facing set', () => {
+  it('climateServeNeed serves still open the climate gate count with no facing set', () => {
     const s = climateState()
     s.depth.facings = {}
     for (let i = 0; i < HORIZON.climateServeNeed; i++) {

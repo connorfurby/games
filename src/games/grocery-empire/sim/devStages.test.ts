@@ -39,7 +39,7 @@ describe('late-era fixture stages', () => {
     const { migrate } = await import('./migrate')
     const { deserializeState } = await import('@/shared/save')
     const late = listDevStages().filter((d) => d.load)
-    expect(late.length).toBe(4)
+    expect(late.length).toBe(5)
     for (const d of late) {
       const s = migrate(deserializeState(await d.load!()))
       expect(s.era).toBe(d.era)

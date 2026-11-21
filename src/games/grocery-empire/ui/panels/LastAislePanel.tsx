@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { MENUS } from '../../content/menus'
+import { FACING_BY_ID } from '../../content/depth'
+import { LATE_UI_COPY } from '../../content/lateDepthUiCopy'
 import { pickList } from '../../content/horizon'
 import { can } from '../../sim/commands'
 import { rehearsalMissChance } from '../../sim/systems/horizon'
 import { useGame } from '../GameContext'
-import type { VerbTrayProps } from '../play'
+import { StatusChip, type VerbTrayProps } from '../play'
 import { ConfirmModal, type ConfirmSpec } from '../components/ConfirmModal'
 import { HubStage } from '../components/HubStage'
 import { EndlessBanNote } from '../horizon/EndlessBanNote'
@@ -88,31 +90,47 @@ export function LastAislePanel() {
             onClick: () => dispatch({ type: 'fileStandardList' }),
           }
   const primaryCheck = primaryKind === 'rehearse' ? rehearse : primaryKind === 'accept' ? accept : fileCheck
+  const clearRation = can(s, { type: 'clearHorizonRival', kind: 'ration' })
+  const rationPressed = (s.depth?.rationLine ?? -1) >= 0
   const tray: VerbTrayProps = {
     primary,
     failReason: primaryCheck.ok ? undefined : primaryCheck.reason,
-    secondaries: ready
-      ? [
-          ...(primaryKind !== 'accept'
-            ? [
-                {
-                  key: 'accept',
-                  label: 'Accept',
-                  disabled: !accept.ok,
-                  title: gateTitle(accept, 'Endless worlds. No era 13.'),
-                  onClick: confirmAccept,
-                },
-              ]
-            : []),
-          {
-            key: 'reject',
-            label: 'Reject',
-            disabled: !reject.ok,
-            title: gateTitle(reject, 'Pause the run'),
-            onClick: confirmReject,
-          },
-        ]
-      : [],
+    secondaries: [
+      ...(ready
+        ? [
+            ...(primaryKind !== 'accept'
+              ? [
+                  {
+                    key: 'accept',
+                    label: 'Accept',
+                    disabled: !accept.ok,
+                    title: gateTitle(accept, 'Endless worlds. No era 13.'),
+                    onClick: confirmAccept,
+                  },
+                ]
+              : []),
+            {
+              key: 'reject',
+              label: 'Reject',
+              disabled: !reject.ok,
+              title: gateTitle(reject, 'Pause the run'),
+              onClick: confirmReject,
+            },
+          ]
+        : []),
+      ...(rationPressed
+        ? [
+            {
+              key: 'clear-ration',
+              label: `Clear Ration · line ${(s.depth!.rationLine ?? 0) + 1}`,
+              coachId: 'lastaisle-ration',
+              disabled: !clearRation.ok,
+              title: gateTitle(clearRation, 'Eases Ration Board pressure on this list line.'),
+              onClick: () => dispatch({ type: 'clearHorizonRival', kind: 'ration' }),
+            },
+          ]
+        : []),
+    ],
   }
 
   return (
@@ -155,6 +173,38 @@ export function LastAislePanel() {
           <strong>{scratchPct}%</strong>
           {scratched >= 0 ? <span>line {scratched + 1} crossed out</span> : null}
         </p>
+      ) : null}
+      {s.categories.last ||
+      (s.depth?.lastFacingScratches ?? 0) > 0 ||
+      (s.depth?.rationLine ?? -1) >= 0 ? (
+        <div className="ge-chip-row" aria-label="Last Aisle depth" data-coach-id="last-scratch">
+          <StatusChip
+            tone={(s.depth?.lastFacingScratches ?? 0) > 0 ? 'warn' : 'idle'}
+            title={LATE_UI_COPY['last-scratch']?.tip}
+          >
+            Facing scratches · {s.depth?.lastFacingScratches ?? 0}
+            {s.depth?.facings?.last
+              ? ` · ${FACING_BY_ID[s.depth.facings.last]?.name ?? s.depth.facings.last}`
+              : ' · facing open'}
+          </StatusChip>
+          {(s.depth?.rationLine ?? -1) >= 0 ? (
+            <StatusChip
+              tone="warn"
+              title="Ration Board pressures this list line and skims last-aisle stock until cleared."
+            >
+              Ration · line {(s.depth!.rationLine ?? 0) + 1}
+            </StatusChip>
+          ) : null}
+          {s.staff.some((m) => m.role === 'listKeeper' || m.role === 'rehearsalClerk') ? (
+            <StatusChip tone="ready" title="List Keeper / Rehearsal Clerk softens facing wipes on a miss.">
+              Soft scratch on duty
+            </StatusChip>
+          ) : s.categories.last ? (
+            <StatusChip tone="waiting" title={LATE_UI_COPY['last-scratch']?.tip}>
+              Hire List Keeper
+            </StatusChip>
+          ) : null}
+        </div>
       ) : null}
       {h.ending === 'accept' ? <p className="hz-note">You accepted. The list is a standing order now.</p> : null}
       {h.ending === 'reject' ? <p className="hz-note">You refused. The run is paused.</p> : null}

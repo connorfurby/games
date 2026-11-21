@@ -81,7 +81,7 @@ function playTime(sec: number) {
 
 export function Shelf() {
   const { meta, dailyStampLine } = useMeta()
-  const { user, profile, savesReady, hydrating, signInWithGoogle } = useAuth()
+  const { user, profile, savesReady, hydrating, signInWithGoogle, local: localPlay } = useAuth()
   const locked = !user
   const readyToPlay = !!user && savesReady
   const reduce = useReducedMotion() || meta.settings.reducedMotion
@@ -617,11 +617,12 @@ export function Shelf() {
 
         <footer className="hm-foot">
           {dailyStampLine || (meta.dailyStreak ?? 0) > 0 ? <span>{dailyStampLine ?? `Daily streak · day ${meta.dailyStreak}`}</span> : null}
+          {localPlay ? <span title="No Google sign-in. Saves stay in this tab and clear when it closes.">Local · session saves</span> : null}
           <span className="hm-keys">
             <kbd>←</kbd>
             <kbd>→</kbd> pick a spine · <kbd>Enter</kbd> play · <kbd>?</kbd> keys
           </span>
-          {import.meta.env.DEV ? (
+          {import.meta.env.DEV || localPlay ? (
             <LinkButton to="/play/grocery-empire/dev" tone="ghost" size="sm">
               DevMode
             </LinkButton>

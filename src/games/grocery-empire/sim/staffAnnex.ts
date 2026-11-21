@@ -125,8 +125,10 @@ export function annexRecommendation(s: GameState): AnnexRecommendation | null {
   const picks: [RoleId, boolean, string][] = [
     ['surveyor', stocked < 8, 'Worlds are waiting on probes. A surveyor’s deputy launches them for you.'],
     ['planogramClerk', stocked >= 1 && stocked < 6, 'A Planogram Clerk proposes a 0.85 shelf for the fast gate.'],
+    ['climateSteward', stocked >= 1, 'A Climate Steward restocks the climate aisle after a guest ban.'],
     ['broker', (h.circuits ?? []).length > 0 || !!h.standingRoute, 'A standing route needs refiling. A broker’s deputy keeps the circuit.'],
     ['stevedore', (h.circuits ?? []).length > 0, 'A Stevedore makes a 0.85 packing stick.'],
+    ['customsClerk', (h.circuits ?? []).length > 0, 'A Customs Clerk stamps bonded releases so the cage opens.'],
     ['grower', (h.plots ?? []).length > 0, 'Empty beds waste the season. A grower’s deputy files the cross.'],
     ['seasonHand', (h.seasonsSeen ?? 0) >= 1, 'A Season Hand saves one missed chore per year.'],
     ['taster', planted, 'Planted beds score higher with a taster on the bench.'],

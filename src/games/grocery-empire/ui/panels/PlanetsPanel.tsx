@@ -5,6 +5,7 @@ import { can } from '../../sim/commands'
 import { climateBanPullMul } from '../../sim/formulas'
 import { HORIZON, PRICE } from '../../sim/balance'
 import { FACING_BY_ID } from '../../content/depth'
+import { LATE_UI_COPY } from '../../content/lateDepthUiCopy'
 import {
   activeFacingBan,
   currentClimateGuest,
@@ -186,6 +187,22 @@ export function PlanetsPanel() {
     fail: climateCheck.reason,
     onClick: () => dispatch({ type: 'serveClimateNeighbor' }),
   }
+  const restockCheck = can(s, { type: 'restockClimate' })
+  const climateRestockVerb: Verb = {
+    label: `Restock climate · ${s.depth?.climateRestocks ?? 0}`,
+    ready: restockCheck.ok,
+    disabled: !restockCheck.ok,
+    title: gateTitle(
+      restockCheck,
+      LATE_UI_COPY['planets-climate']?.tip ??
+        'Restock the climate aisle from a stocked world after a guest starve.',
+    ),
+    coachId: 'planets-climate-restock',
+    fail: restockCheck.reason,
+    onClick: () => dispatch({ type: 'restockClimate' }),
+  }
+  const climateStarvedLeft = Math.max(0, (s.depth?.climateStarvedUntil ?? 0) - s.time)
+  const driftLock = s.depth?.driftLockPlanet
   const clusterVerb: Verb = {
     label: h.cluster ? 'Retarget cluster' : 'Name cluster',
     ready: clusterCheck.ok,
@@ -266,6 +283,15 @@ export function PlanetsPanel() {
     goalPayoff = 'Climate neighbors open the exchange door with stocked worlds'
     goalEta = h.nextClimateAt > s.time ? `next in ${clock(h.nextClimateAt - s.time)}` : null
     primary = climateVerb
+    secondaries.push({
+      key: 'restock',
+      label: 'Restock climate aisle',
+      fact: String(s.depth?.climateRestocks ?? 0),
+      disabled: !climateRestockVerb.ready,
+      coachId: 'planets-climate-restock',
+      title: climateRestockVerb.title,
+      onClick: climateRestockVerb.onClick,
+    })
     secondaries.push({ key: 'probe', label: 'Launch probe', fact: money(cost, numberFormat), disabled: !probe.ok, coachId: 'planets-launch', title: launchVerb.title, onClick: launchVerb.onClick })
   } else if (wantCluster) {
     goalTitle = 'Name the cluster'
@@ -297,6 +323,18 @@ export function PlanetsPanel() {
       label: 'Next empty world',
       fact: planetDef(unstockedOther.id)?.name,
       onClick: () => choose(unstockedOther.id),
+    })
+  }
+  if (driftLock) {
+    const clearDrift = can(s, { type: 'clearHorizonRival', kind: 'drift' })
+    secondaries.unshift({
+      key: 'clear-drift',
+      label: 'Clear Drift lock',
+      fact: planetDef(driftLock)?.name,
+      coachId: 'planets-drift',
+      disabled: !clearDrift.ok,
+      title: gateTitle(clearDrift, 'Puts the locked featured item back on sale.'),
+      onClick: () => dispatch({ type: 'clearHorizonRival', kind: 'drift' }),
     })
   }
 
@@ -367,6 +405,30 @@ export function PlanetsPanel() {
           </StatusChip>
         </p>
       ) : null}
+      {climateStarvedLeft > 0 ? (
+        <p
+          className="wc-survey"
+          title={LATE_UI_COPY['planets-climate']?.tip ?? 'Climate aisle starved until a world restock.'}
+        >
+          <span>Climate aisle</span>
+          <strong>starved</strong>
+          <StatusChip tone="warn">{clock(climateStarvedLeft)}</StatusChip>
+        </p>
+      ) : null}
+      {driftLock ? (
+        <p className="wc-survey" title="Drift locked a SKU on this world and skims climate until answered.">
+          <span>Drift lock</span>
+          <strong>{planetDef(driftLock)?.name ?? driftLock}</strong>
+          <StatusChip tone="warn">Clear Drift lock</StatusChip>
+        </p>
+      ) : null}
+      {s.rivals?.drift && !s.rivals.drift.bought && s.era >= 7 ? (
+        <p className="wc-survey" title="Drift Provisions is open. Locks skim climate while active.">
+          <span>Rival</span>
+          <strong>Drift Provisions</strong>
+          <StatusChip tone="idle">live</StatusChip>
+        </p>
+      ) : null}
     </div>
   )
 
@@ -376,8 +438,10 @@ export function PlanetsPanel() {
         className={showPuzzle ? 'wc-planets wc-planets--puzzle' : 'wc-planets'}
         department="Planets"
         purpose={
-          <span title="Quick way: four shelves at 85%. Slow way: six at 72%. The ready-made shelf is just okay on purpose.">
-            Stock the shelf a world is asking for.
+          <span title="Quick way: four shelves at 85%. Slow way: six at 72%. Climate restocks from stocked worlds after a starve.">
+            {s.categories.climate
+              ? 'Stock worlds · restock Climate after guests empty it.'
+              : 'Stock the shelf a world is asking for.'}
           </span>
         }
         room={room}

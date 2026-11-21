@@ -1,4 +1,14 @@
 import type { MenuId } from './menus'
+export {
+  LATE_AISLE_LORE,
+  LATE_DEPT_LORE,
+  LATE_FACING_LORE,
+  LATE_RIVAL_LORE,
+} from './lateDepthLore'
+export { LATE_ROLE_LORE, LATE_POLICY_LORE } from './lateDepthRoleLore'
+export { LATE_DEPTH_GUIDE } from './lateDepthGuide'
+export { LATE_DEPTH_CATALOG } from './lateDepthCatalog'
+export { LATE_UI_COPY } from './lateDepthUiCopy'
 
 /** Spoken when an era chapter opens (ledger + chapter card). */
 export const ERA_STORY: Record<
@@ -32,42 +42,42 @@ export const ERA_STORY: Record<
   },
   5: {
     title: 'Seed Barges',
-    line: 'Era 5 — send haulers to clear pockets, staff the middle shift, hold off Off-Brand, and feature ration packs.',
+    line: 'Era 5 — open Cryo, hire a Cryo Tech, ride facings from Fleet, clear pockets, staff Mid, hold Off-Brand, feature ration.',
     epigraph: 'Someone still has to name what gets filled.',
   },
   6: {
     title: 'Hungry Universe',
-    line: 'Era 6 — ration week holds your stars where they are. Then choose: continue, accept or reject. The store stays.',
+    line: 'Era 6 — open Reclaim and the Hold, draft Hungry laws, weather Hullwake raids, stamp ration week, then continue / accept / reject.',
     epigraph: 'The counter outlives the clerk who opened it.',
   },
   7: {
     title: 'Pantry of Worlds',
-    line: 'Era 7 — practise two shelf layouts, put a surveyor on a shift, then stock worlds well (72% or 85%).',
+    line: 'Era 7 — open Climate, restock from worlds after guest starves, deepen Survey with a Climate Steward, clear Drift locks, stock well (72% or 85%).',
     epigraph: 'A planet is a shelf that learned a climate.',
   },
   8: {
     title: 'The Exchange',
-    line: 'Era 8 — pack a convoy. Leaving the awkward crate out gets 72%; a stevedore helps you reach 85%.',
+    line: 'Era 8 — open Bonded and Exchange, stamp spoil/tariff/delay releases, answer Keelmark’s stolen bay, pack convoys (72% / 85% with a stevedore).',
     epigraph: 'A route is a promise with a middle.',
   },
   9: {
     title: 'Cultivars',
-    line: 'Era 9 — breed named crops and keep up with the season’s chores. Even a weak year counts.',
+    line: 'Era 9 — open Nursery and Greenhouse, lock beds before hauls, answer Verdant trait undercuts, keep season chores. Even a weak year counts.',
     epigraph: 'Seed pays rent in traits.',
   },
   10: {
     title: 'The Signal',
-    line: 'Era 10 — phrases on the wire. 3 of 4 right gets 72%; a perfect phrase is the quick way.',
+    line: 'Era 10 — open Signalware and Relay, lock facings to posted habits, clear Static jams, land phrases (3 of 4 → 72%; perfect is faster).',
     epigraph: 'Someone was hired to hear the orders.',
   },
   11: {
     title: 'Charter of Groceries',
-    line: 'Era 11 — keep four clauses, sit Concord’s hearings (two or three sessions), then sign the charter.',
+    line: 'Era 11 — open Treaty and Embassy, seat clauses to unlock facings, sit Concord hearings (bans cool), keep four clauses, then sign.',
     epigraph: 'A stamp is a small law.',
   },
   12: {
     title: 'The Last Aisle',
-    line: 'Era 12 — fill Ivo’s list. Staffed departments make the lines easier. Accepting the ending needs 85%.',
+    line: 'Era 12 — open Last Aisle and Endless, fill Ivo’s list, soften rehearsal scratches, answer Ration Board pressure. Accept needs 85%.',
     epigraph: 'One can, and then the plaque or the standing order.',
   },
 }
@@ -89,14 +99,14 @@ export const MENU_LORE: Partial<Record<MenuId, string>> = {
   cold: 'Cold — plants and tanks. Freshness with a fuel bill.',
   politics: 'Politics — capital, lobby, leave. Regions have teeth.',
   logistics: 'Logistics — lanes, fuel, Control. Brand drift is a quiet thief.',
-  fleet: 'Fleet — barges and guardians. The shelf reaches orbit.',
+  fleet: 'Fleet — barges, cryo bay rides, Hungry drafts, guardians. The shelf reaches orbit.',
   empire: 'Empire — baskets become a rank. Rank opens upgrade bands; trait points buy perks.',
-  planets: 'Planets — six shelves for a world that wanted three tags.',
-  exchange: 'Exchange — three worlds, one good, and a convoy that has to fit.',
-  cultivars: 'Cultivars — plant ahead of the season. Forgetting is a weak year, not a loss.',
-  signal: 'Signal — four marks on the wire. File the modal and three of four will hold.',
-  charter: 'Charter — keep four clauses, then a fork. The grudge is on the card.',
-  lastaisle: 'Last aisle — Ivo’s list. Staffed departments soften the hard lines.',
+  planets: 'Planets — worlds that restock Climate after a guest starve. Six shelves, three tags.',
+  exchange: 'Exchange — bonded stamps, stolen bays, convoys that have to fit.',
+  cultivars: 'Cultivars — nursery hauls from locked beds. Forgetting is a weak year, not a loss.',
+  signal: 'Signal — habit-locked signalware on the wire. File the modal; three of four will hold.',
+  charter: 'Charter — seat clauses to unlock treaty facings, clear Concord’s docket, then stamp.',
+  lastaisle: 'Last aisle — Ivo’s list, rehearsal scratches, Ration Board pressure. Staff softens lines.',
   coach: 'Coach opened — replay a lesson when the aisle feels loud again.',
   foundation: 'Foundation — the town noticed the store. Give a little back and it remembers.',
   customers: 'Customers — not one crowd but seven. Each wants something different from you.',
@@ -143,14 +153,14 @@ export const PANEL_LORE: Partial<Record<MenuId, string>> = {
   cold: 'Cooler Log signs buy leave. Plants buy time. Momentum punishes neglect.',
   politics: 'Capital buys hearings. Leaving a region is also a kind of win.',
   logistics: 'Dispatch Board matches cargo. Fuel and Control keep doors honest.',
-  fleet: 'Pocket Ops hauler ETAs clear biomass. Guardians answer with force or patience.',
+  fleet: 'Cryo rides, Hungry drafts, Pocket Ops, guardians. Biomass is a red line on the gauge.',
   empire: 'Rank from baskets opens upgrade bands and invest caps. Trait points buy perks.',
-  planets: 'Practice two shelves, then credit. Survey on a shift opens the gate.',
-  exchange: 'Practice convoys, then credit. Freight buys a circuit.',
-  cultivars: 'Practice crosses, then seasons. The year tells you which child it wants.',
-  signal: 'Practice phrases, then credit. A relay pays before the first file.',
-  charter: 'Keep four. Clear Concord’s hearing docket, then stamp.',
-  lastaisle: 'The list is pinned to this save. Departments you staffed make lines kinder.',
+  planets: 'Climate restocks from stocked worlds. Drift locks skim until answered.',
+  exchange: 'Bonded releases (spoil / tariff / delay). Keelmark steals bays; answer to reopen.',
+  cultivars: 'Lock beds, haul nursery, weather Verdant trait undercuts.',
+  signal: 'Post habits to lock signalware. Clear Static jams. Relay pays before the first file.',
+  charter: 'Seat clauses for treaty facings. Concord hearings ban and skim. Keep four, then stamp.',
+  lastaisle: 'Fill the list. Soften scratches. Answer Ration Board line pressure.',
   coach: 'Every spotlight can play again. Skip when the counter already makes sense.',
   more: 'Settings, looks, the guide and today’s corner.',
 }

@@ -46,7 +46,7 @@ describe('late eras smoke (3–6)', () => {
     s.cold.plants = 2
     s.depth.leadsOnBoard = { fresh: true, cold: true }
     s.depth.stars = 3.5
-    s.depth.cooler = { logsSigned: 6, nextDueAt: 0, missed: 0, lastSignedAt: 0 }
+    s.depth.cooler = { logsSigned: DEPTH.coolerLogNeed, nextDueAt: 0, missed: 0, lastSignedAt: 0 }
 
     expect(can(s, { type: 'hireLobby' }).ok).toBe(true)
     expect(run(s, { type: 'hireLobby' }).ok).toBe(true)

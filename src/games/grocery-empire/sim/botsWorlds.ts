@@ -131,11 +131,14 @@ export function pushWorldsCampaign(s: GameState, reserve: number): void {
         goalAct?.type === 'doSeasonChore'
           ? goalAct.chore
           : (['water', 'cover', 'harvest', 'rest'] as const)[(s.horizon?.season ?? 0) % 4]!
+      // Haul before the next chore so a padded ETA is not forever extended.
+      horizon.push({ type: 'haulYield' })
       horizon.push({ type: 'doSeasonChore', chore: seasonChore })
       // The guest's facing ban and the stop's personality tax are accepted as they come.
       horizon.push({ type: 'serveClimateNeighbor' })
+      horizon.push({ type: 'restockClimate' })
       horizon.push({ type: 'settleStop' })
-      horizon.push({ type: 'haulYield' })
+      horizon.push({ type: 'releaseBonded', kind: 'spoil' })
       horizon.push({ type: 'seatClause' })
       if (listReady) horizon.push({ type: 'rehearseAccept' })
       const seasonHand = s.staff.find((m) => m.role === 'seasonHand')
@@ -160,19 +163,56 @@ export function pushWorldsCampaign(s: GameState, reserve: number): void {
         horizon.push({ type: 'wireAd' })
         horizon.push({ type: 'buyInstrument', id: 'planet-bonds' })
       }
+      // One of each annex role — never flood seats with surveyors before Broker/Customs.
       for (const role of [
         'surveyor',
         'planogramClerk',
+        'climateSteward',
         'broker',
         'stevedore',
+        'customsClerk',
         'grower',
         'seasonHand',
+        'taster',
         'translator',
         'nightOperator',
+        'handler',
         'diplomat',
         'minutesClerk',
         'whip',
+        'listKeeper',
+        'rehearsalClerk',
+        'mutationHand',
       ] as const) {
+        if (s.staff.some((m) => m.role === role)) continue
+        // Bonded cage is a hard Era 9 gate — prefer Customs/Broker when a crate is pending.
+        if (
+          s.depth?.bondedPending &&
+          (role === 'customsClerk' || role === 'broker') &&
+          !s.staff.some((m) => m.role === 'customsClerk' || m.role === 'broker')
+        ) {
+          horizon.unshift({ type: 'hire', role })
+          continue
+        }
+        // Soften Last Aisle facing wipes before rehearsing.
+        if (
+          s.era >= 12 &&
+          (role === 'listKeeper' || role === 'rehearsalClerk') &&
+          !s.staff.some((m) => m.role === 'listKeeper' || m.role === 'rehearsalClerk')
+        ) {
+          horizon.unshift({ type: 'hire', role })
+          continue
+        }
+        // Minutes Clerk before Concord hearings harden the treaty ban.
+        if (
+          s.era >= 11 &&
+          role === 'minutesClerk' &&
+          !s.staff.some((m) => m.role === 'minutesClerk') &&
+          (s.depth?.hearing?.pendingClause || s.horizon?.hearingClause)
+        ) {
+          horizon.unshift({ type: 'hire', role })
+          continue
+        }
         horizon.push({ type: 'hire', role })
       }
       if (s.horizon?.buildQueue == null) {

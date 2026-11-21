@@ -49,6 +49,7 @@ export {
 
 import type { CategoryId } from '../categories'
 import { DEPTH, HORIZON } from '../../sim/balance'
+import { DEPARTMENTS } from './departments'
 
 export interface DeptRuntime {
   leadId: number | null
@@ -348,6 +349,29 @@ export interface DepthState {
   blastSuppressesTunnelUntilLog: boolean
   /** SAVE 34: a served climate guest bans one facing (tag = facing id) until the next shift day. */
   climateFacingBan: { tag: string; cat: CategoryId; until: number } | null
+  /** SAVE 47: cryo bay rides completed (Era 5). */
+  cryoRidesDone: number
+  /** SAVE 47: active cryo ride. */
+  cryoRide: { facingId: string; bargeClass: string; until: number } | null
+  /** SAVE 47: Hungry law drafts mid-era (Era 6 Continue still wants stamps). */
+  hungryDrafts: number
+  hungryDraftUntil: number
+  /** SAVE 47: climate aisle starved until world restock. */
+  climateStarvedUntil: number
+  climateRestocks: number
+  /** SAVE 47: bonded cage releases. */
+  bondedReleases: number
+  bondedPending: { kind: 'spoil' | 'tariff' | 'delay' } | null
+  /** SAVE 47: nursery hauls from locked beds. */
+  nurseryHauls: number
+  /** SAVE 47: signalware facing locked to a posted habit. */
+  habitFacingLocks: number
+  habitFacingLock: { facingId: string; until: number } | null
+  /** SAVE 47: treaty facings unlocked by seated clauses. */
+  treatyUnlocks: number
+  treatyBanUntil: number
+  /** SAVE 47: Last Aisle facing scratches from rehearsal misses. */
+  lastFacingScratches: number
 }
 
 export function emptyFlagship(): DepthFlagship {
@@ -422,14 +446,9 @@ export function emptyRegulars(): DepthRegulars {
 export function emptyDepth(): DepthState {
   return {
     facings: {},
-    departments: {
-      fresh: { leadId: null, specialistIds: [], policy: null },
-      chain: { leadId: null, specialistIds: [], policy: null },
-      cold: { leadId: null, specialistIds: [], policy: null },
-      logistics: { leadId: null, specialistIds: [], policy: null },
-      orbit: { leadId: null, specialistIds: [], policy: null },
-      survey: { leadId: null, specialistIds: [], policy: null },
-    },
+    departments: Object.fromEntries(
+      DEPARTMENTS.map((d) => [d.id, { leadId: null, specialistIds: [], policy: null }]),
+    ),
     contracts: {},
     placeTraits: {},
     open: true,
@@ -499,6 +518,20 @@ export function emptyDepth(): DepthState {
     hzRivalAt: 0,
     blastSuppressesTunnelUntilLog: false,
     climateFacingBan: null,
+    cryoRidesDone: 0,
+    cryoRide: null,
+    hungryDrafts: 0,
+    hungryDraftUntil: 0,
+    climateStarvedUntil: 0,
+    climateRestocks: 0,
+    bondedReleases: 0,
+    bondedPending: null,
+    nurseryHauls: 0,
+    habitFacingLocks: 0,
+    habitFacingLock: null,
+    treatyUnlocks: 0,
+    treatyBanUntil: 0,
+    lastFacingScratches: 0,
   }
 }
 

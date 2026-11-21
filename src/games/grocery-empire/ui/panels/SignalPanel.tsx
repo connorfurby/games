@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { MENUS } from '../../content/menus'
+import { FACING_BY_ID } from '../../content/depth'
+import { LATE_UI_COPY } from '../../content/lateDepthUiCopy'
 import { type AgentHabit } from '../../content/horizon'
 import { can } from '../../sim/commands'
 import { HORIZON } from '../../sim/balance'
@@ -7,7 +9,7 @@ import { postedAgentId, relayCost, relayNetworkMul } from '../../sim/systems/hor
 import { phraseClueBonus } from '../../sim/systems/lateHubs'
 import { useGame } from '../GameContext'
 import { Button, SegmentedControl } from '../kit'
-import { Field, type VerbTrayProps } from '../play'
+import { Field, StatusChip, type VerbTrayProps } from '../play'
 import { clock, money } from '../format'
 import { HubStage } from '../components/HubStage'
 import { HorizonGoalStrip } from '../horizon/HorizonGoalStrip'
@@ -137,6 +139,21 @@ export function SignalPanel() {
             },
           ]
         : []),
+      ...(() => {
+        const clear = can(s, { type: 'clearHorizonRival', kind: 'static' })
+        return s.depth?.jammedSymbol
+          ? [
+              {
+                key: 'clear-static',
+                label: 'Clear Static jam',
+                coachId: 'signal-static',
+                disabled: !clear.ok,
+                title: gateTitle(clear, 'Clears the jammed mark so signalware stops skimming.'),
+                onClick: () => dispatch({ type: 'clearHorizonRival', kind: 'static' }),
+              },
+            ]
+          : []
+      })(),
     ],
   }
 
@@ -180,6 +197,30 @@ export function SignalPanel() {
         <strong>{pocket(h.signal, numberFormat)}</strong>
         <span>+{signalRate.toFixed(2)}/s</span>
       </p>
+      {s.categories.signalware || s.depth?.jammedSymbol || s.depth?.habitFacingLock ? (
+        <div className="ge-chip-row" aria-label="Signalware depth" data-coach-id="signal-habit">
+          {s.depth?.habitFacingLock && s.time < s.depth.habitFacingLock.until ? (
+            <StatusChip tone="waiting" title={LATE_UI_COPY['signal-habit']?.tip}>
+              Habit lock ·{' '}
+              {FACING_BY_ID[s.depth.habitFacingLock.facingId]?.name ??
+                s.depth.habitFacingLock.facingId}{' '}
+              · {clock(s.depth.habitFacingLock.until - s.time)}
+            </StatusChip>
+          ) : s.categories.signalware ? (
+            <StatusChip tone="idle" title={LATE_UI_COPY['signal-habit']?.tip}>
+              Habit locks · {s.depth?.habitFacingLocks ?? 0}
+            </StatusChip>
+          ) : null}
+          {s.depth?.jammedSymbol ? (
+            <StatusChip
+              tone="warn"
+              title="Static FM jammed this mark and skims signalware until answered."
+            >
+              Static jam · {s.depth.jammedSymbol}
+            </StatusChip>
+          ) : null}
+        </div>
+      ) : null}
       <PuzzleFrame
         title="Decode a phrase yourself"
         purpose="Each phrase has four marks and shows two. Fill in the hidden two; clues hint at the world mark."

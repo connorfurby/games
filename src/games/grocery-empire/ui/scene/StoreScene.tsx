@@ -32,6 +32,14 @@ const CAT_COLOR: Record<CategoryId, string> = {
   privateLabel: 'var(--sc-label)',
   import: 'var(--sc-label)',
   ration: 'var(--sc-cans)',
+  cryo: 'var(--sc-dairy)',
+  reclaim: 'var(--sc-meat)',
+  climate: 'var(--sc-produce)',
+  bonded: 'var(--sc-label)',
+  nursery: 'var(--sc-produce)',
+  signalware: 'var(--sc-dairy)',
+  treaty: 'var(--sc-cans)',
+  last: 'var(--sc-label)',
 }
 
 /** Facade geometry per storefront tier (1 = stall … 10 = Last Aisle). */

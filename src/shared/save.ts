@@ -1,24 +1,36 @@
 import { markDeleted, markDirty } from './cloudSync'
+import { isLocalPlayHost } from './localPlay'
 import { isCloudSlot, isDevSlot } from './progress'
 import { deserializeState, serializeState } from './saveCodec'
-import { supabaseConfigured } from './supabase'
+import { accountsEnabled } from './supabase'
 
 export { deserializeState, serializeState } from './saveCodec'
 
 /**
- * In-memory account cache. With accounts, cloud is the durable store and nothing touches
- * localStorage. A build with no account server (local play, dev, e2e) keeps a browser copy
- * instead, so a refresh doesn't wipe the run.
+ * In-memory account cache.
+ * - Signed-in builds: cloud is durable; nothing touches browser storage.
+ * - Localhost: sessionStorage only (temporary — closes with the tab; DevMode-safe).
+ * - Offline / no account server: localStorage so a refresh keeps the run.
  */
-const LOCAL_PREFIX = 'games.v1.'
-const localMirror = !supabaseConfigured && import.meta.env.MODE !== 'test' && typeof localStorage !== 'undefined'
+const ephemeral = isLocalPlayHost()
+const LOCAL_PREFIX = ephemeral ? 'games.session.' : 'games.v1.'
+const persist: Storage | null =
+  import.meta.env.MODE === 'test' || typeof localStorage === 'undefined'
+    ? null
+    : ephemeral
+      ? typeof sessionStorage !== 'undefined'
+        ? sessionStorage
+        : null
+      : accountsEnabled()
+        ? null
+        : localStorage
 
 class SlotStore extends Map<string, string> {
   override set(id: string, raw: string) {
     super.set(id, raw)
-    if (localMirror) {
+    if (persist) {
       try {
-        localStorage.setItem(LOCAL_PREFIX + id, raw)
+        persist.setItem(LOCAL_PREFIX + id, raw)
       } catch {
         /* full or blocked: memory still has it */
       }
@@ -26,20 +38,26 @@ class SlotStore extends Map<string, string> {
     return this
   }
   override delete(id: string) {
-    if (localMirror) localStorage.removeItem(LOCAL_PREFIX + id)
+    if (persist) persist.removeItem(LOCAL_PREFIX + id)
     return super.delete(id)
   }
   override clear() {
-    if (localMirror) for (const k of Object.keys(localStorage)) if (k.startsWith(LOCAL_PREFIX)) localStorage.removeItem(k)
+    if (persist) {
+      for (let i = persist.length - 1; i >= 0; i--) {
+        const k = persist.key(i)
+        if (k?.startsWith(LOCAL_PREFIX)) persist.removeItem(k)
+      }
+    }
     super.clear()
   }
 }
 
 const store = new SlotStore()
-if (localMirror) {
-  for (const k of Object.keys(localStorage)) {
-    if (!k.startsWith(LOCAL_PREFIX)) continue
-    const raw = localStorage.getItem(k)
+if (persist) {
+  for (let i = 0; i < persist.length; i++) {
+    const k = persist.key(i)
+    if (!k?.startsWith(LOCAL_PREFIX)) continue
+    const raw = persist.getItem(k)
     if (raw) Map.prototype.set.call(store, k.slice(LOCAL_PREFIX.length), raw)
   }
 }

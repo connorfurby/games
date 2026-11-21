@@ -11,14 +11,14 @@
 | 2 | Chain | Side yard + invoices + planogram + Open days · **flyer band lock** | Stores, Attention, Penny |
 | 3 | Cold Chain | Cold permit after flyers + matched stores + **hot-trait walks** + stars | Cold, politics, FreshWay |
 | 4 | Autonomous Globe | Leave region + cooler logs · **exam holds** on Dispatch | Lanes, franchises, MegaMart |
-| 5 | Seed Barges | Launch after cleans + exams + logistics · **berth turnarounds** gate Era 6 | Fleet, Halo |
-| 6 | Hungry Universe | Pockets + Orbit Mid + Hold + stars · **ration ledger stamps** before Continue | Ending door |
-| 7 | Pantry of Worlds | Continue / unseal · **climate neighbors** for Era 8 | Planets, survey |
-| 8 | The Exchange | Credited worlds + Survey · **stop settlements** for Era 9 | Convoys, Keel |
-| 9 | Cultivars | Credited circuits · **yield hauls** for Era 10 | Greenhouse |
-| 10 | The Signal | Named / weak years · **habit watches** (posted habit) for Era 11 | Signal, agents |
-| 11 | Charter | Phrases + relay · **clause seatings** + hearing on each seated clause for Era 12 | Clauses, embassies |
-| 12 | The Last Aisle | Charter + keep-N + hearing · **accept rehearsal** (can scratch a line) before Accept | Ivo’s list / endless |
+| 5 | Seed Barges | Launch + cleans/exams · **berth turnarounds** + **cryo bay rides** gate Era 6 | Fleet, Halo, cryo aisle, Orbit+Cryo Tech |
+| 6 | Hungry Universe | Pockets + Orbit Mid + Hold + stars · **ration ledger** + **Hungry drafts** before Continue | Reclaim aisle, Hold dept, Hullwake |
+| 7 | Pantry of Worlds | Continue / unseal · **climate neighbors** + **climate restocks** for Era 8 | Climate aisle, Survey+Climate Steward |
+| 8 | The Exchange | Credited worlds + Survey · **stop settlements** + **bonded releases** for Era 9 | Bonded aisle, Exchange dept |
+| 9 | Cultivars | Credited circuits · **yield hauls** + **nursery from locked bed** for Era 10 | Nursery aisle, Greenhouse dept |
+| 10 | The Signal | Named / weak years · **habit watches** (posted habit locks signalware) for Era 11 | Signalware aisle, Relay dept |
+| 11 | Charter | Phrases + relay · **clause seatings** (treaty facing) + hearing ban for Era 12 | Treaty aisle, Embassy dept |
+| 12 | The Last Aisle | Charter + keep-N + hearing · **accept rehearsal** (scratches Last Aisle facing) before Accept | Last aisle, Endless dept |
 
 There is **no Era 13**.
 
@@ -33,7 +33,7 @@ There is **no Era 13**.
 - **7→12:** `horizon.ts` → `maybeOpenEras` — fast score 0.85 / slow 0.72 counts; **only `gateCredited` filings** (practice never counts); hearing docket blocks charter.
 - **7–9 trade-offs (SAVE 34, gates unchanged):** each climate serve bans your strongest facing until the shift turns; each settlement locks the stop's spoil / tariff / delay onto that circuit; each season chore locks the bed (no other chore, no clever cross) until the season turns. Decision goals: `climate-guest-facing` (7), `settle-stop-tax` (8), `season-chore` "Lock a season bed" (9) replace the Planogram Clerk / Stevedore hire goals; filing goals stay underneath.
 
-- **10–12 decisions (SAVE 35, gates unchanged):** filing a credited phrase **posts its habit** (`horizon.postedHabit { habit, until, agentId }`) — the matching agent is locked (`setAgentHabit` / `fireAgent` refuse) and skips their own habit job until the watch resolves; an unheld post is claimed by setting an agent to it; a mismatch still fails the watch. `seatClause` records the clause (`seatingClause` → `seatedClauses`) and Concord's hearing asks about **the clause you seat** (`nextHearingClause`; Minutes Clerk amends one grudge per docket, the seat stays). `rehearseAccept` can **miss** — always below the 0.85 mean, else `HORIZON.rehearsalMissChance` — and scratches the weakest filled line; Accept still wants 0.85. Goals: "Post the habit" (10), "Seat this clause" + "Sign the charter" with Standard / Boutique / Co-op forks on Next Goal (11), "Rehearse the list" (12); filing counts show underneath via `GoalDef.counts`.
+- **10–12 decisions (SAVE 35, gates unchanged):** filing a credited phrase **posts its habit** (`horizon.postedHabit { habit, until, agentId }`) — the matching agent is locked (`setAgentHabit` / `fireAgent` refuse) and skips their own habit job until the watch resolves; an unheld post is claimed by setting an agent to it; a mismatch still fails the watch. Posting also **locks a signalware facing** (`habitFacingLocks` / `habitFacingLock`). `seatClause` records the clause (`seatingClause` → `seatedClauses`), **unlocks a treaty facing** (`treatyUnlocks`), and Concord's hearing asks about **the clause you seat** (`nextHearingClause`; Minutes Clerk amends one grudge per docket; hearings can `banTreatyFacing`). `rehearseAccept` can **miss** — always below the 0.85 mean, else `HORIZON.rehearsalMissChance` — and scratches the weakest filled line **and** the Last Aisle facing (`lastFacingScratches`; List Keeper / Rehearsal Clerk softens); Accept still wants 0.85. Goals: "Post the habit" + "Lock a signalware facing" (10), "Seat this clause" + "Unlock a treaty facing" + "Sign the charter" with Standard / Boutique / Co-op forks on Next Goal (11), "Rehearse the list" + "Soften list scratches" (12); filing counts show underneath via `GoalDef.counts`.
 
 ## Puzzle bars (Worlds)
 

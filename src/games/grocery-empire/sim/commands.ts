@@ -445,6 +445,10 @@ export type Command =
   | { type: 'haulYield' }
   | { type: 'seatClause' }
   | { type: 'rehearseAccept' }
+  | { type: 'rideCryoBay'; facingId: string; bargeClass: string }
+  | { type: 'draftHungryLaw'; law: PrestigeMutatorId }
+  | { type: 'restockClimate' }
+  | { type: 'releaseBonded'; kind: 'spoil' | 'tariff' | 'delay' }
   | { type: 'answerHearing' }
   | { type: 'clearHorizonRival'; kind: 'drift' | 'keelmark' | 'verdant' | 'static' | 'ration' }
   | { type: 'proposePlanogram'; planetId: string }
@@ -477,6 +481,9 @@ const needCash = (cost: number): Check => no(`Need ${cashLabel(cost)}.`)
 
 function placeOrder(s: GameState, cat: CategoryId, crates: number): Check {
   if (!s.categories[cat]) return no('Category locked.')
+  if (cat === 'nursery' && s.era >= 9 && !s.horizon?.bedLockedChore) {
+    return no('Lock a season bed before ordering nursery.')
+  }
   const supplier = s.supplier
   if (supplier === 'b') {
     if (crates < WHOLESALE.supplierB.minSpools) {

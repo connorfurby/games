@@ -2,6 +2,9 @@
  * Visitors at the door: every few minutes someone turns up with an offer and two choices.
  * Ignore them and they wander off. Two or three new faces every era.
  */
+import { LATE_DEPTH_VISITORS } from './lateDepthVisitors'
+import { LATE_DEPTH_VISITORS_MORE } from './lateDepthVisitorsMore'
+
 export type VisitorEffect =
   | { kind: 'demand' | 'ventures' | 'wages'; mul: number; sec: number }
   /** Seconds of current sales (negative = it costs you). */
@@ -586,6 +589,8 @@ export const VISITORS: VisitorDef[] = [
       effects: [{ kind: 'cash', revenueSec: 1 }],
     },
   },
+  ...LATE_DEPTH_VISITORS,
+  ...LATE_DEPTH_VISITORS_MORE,
 ]
 
 export const VISITOR_BY_ID: Record<string, VisitorDef> = Object.fromEntries(VISITORS.map((v) => [v.id, v]))

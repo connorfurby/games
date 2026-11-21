@@ -5,7 +5,7 @@ export const DT = 1 / TICK_HZ
 export const OFFLINE_STEP_SEC = 1
 export const OFFLINE_CAP_SEC = 8 * 60 * 60
 export const AUTOSAVE_MS = 45_000
-export const SAVE_VERSION = 46
+export const SAVE_VERSION = 47
 
 /** Re-export puzzle bars used across goals / UI (same numbers as HORIZON / content). */
 export const PUZZLE_SLOW = 0.72
@@ -205,8 +205,8 @@ export const DEPTH = {
   /** Manifest cooldown / fuel cycle. */
   manifestCooldownSec: 45,
   /** Cooler Log: timed temp checks (Era 3 leave gate). */
-  coolerLogGapSec: 52 * 60,
-  coolerLogNeed: 6,
+  coolerLogGapSec: 58 * 60,
+  coolerLogNeed: 7,
   /** Window after a signed log that counts as “recent” for FreshWay relief. */
   coolerRecentLogSec: 20 * 60,
   /** Per missed log: brownout pressure (demand mul) and FreshWay spoil bump. */
@@ -215,11 +215,11 @@ export const DEPTH = {
   /** Leave the Region star floor. */
   leaveStarMin: 3.5,
   /** Dispatch Board: clean matched manifests toward barge berth. */
-  cleanManifestsNeed: 5,
+  cleanManifestsNeed: 7,
   /** Exam holds sworn before berth (setManifest locks; swearExam credits). */
-  examHoldNeed: 8,
+  examHoldNeed: 12,
   /** Window to swear after locking a matching manifest. */
-  examHoldSec: 8 * 60,
+  examHoldSec: 12 * 60,
   /** Exam hold shortener (upgradeEffect('exam-hold-pad')). */
   examHoldPadPerRank: 0.08,
   /**
@@ -246,13 +246,16 @@ export const DEPTH = {
   /** Max simultaneous en-route Pocket Ops trips (replication cannot parallelize the clock). */
   pocketTripConcurrent: 1,
   /** Rest after a hauler arrives before next dispatch. */
-  berthTurnaroundSec: 7 * 60,
+  berthTurnaroundSec: 15 * 60,
   /** Era 6 reads this many completed turnarounds. */
-  berthTurnaroundNeed: 10,
+  berthTurnaroundNeed: 16,
   /** Turnaround shortener (upgradeEffect('berth-turn-pad')). */
   berthTurnPadPerRank: 0.08,
   /** Ration ledger stamps while stars are frozen (Continue gate). */
   rationLedgerNeed: 12,
+  /** SAVE 47: Hungry law drafts mid-era (lengthens Continue → Era 7). */
+  hungryDraftNeed: 32,
+  hungryDraftGapSec: 1500,
   /**
    * Payroll. Era wage used to stop at Era 3; it now keeps climbing so a full
    * org sits roughly in targetFullFrac of recent revenue. Soft-cap clamps the
@@ -1308,6 +1311,11 @@ export const FLEET = {
   rationPerBargePerSec: 0.15,
   /** Pockets cleared + ration facing required for Era 6. */
   era6PocketsNeed: 4,
+  /** SAVE 47: cryo bay rides toward Orbit depth (and pacing stretch). */
+  /** SAVE 47: serial cryo bay rides stretch Era 5→6 into the raised window. */
+  cryoRideNeed: 18,
+  cryoRideSec: 3600,
+  cryoRideYield: 24,
 }
 
 /** Era 6 — endings / prestige. */
@@ -1458,6 +1466,7 @@ export const HORIZON = {
   bayCaps: [2, 2, 3, 3, 4] as const,
   crateOfferCount: 8,
   /** Practice + credited circuits without refile cheats (was 6). */
+  /** SAVE 47: room for practice + 8 slow-circuit credits. */
   maxCircuits: 8,
   keelConvoyEvery: 180,
   keelDemandCut: 0.004,
@@ -1471,12 +1480,19 @@ export const HORIZON = {
   practicePerLayer: 2,
   /** Min gap between Worlds standard filings (practice or credit). */
   standardFileGapSec: 1500,
-  /** Climate neighbor serves needed for Era 8. */
-  climateServeNeed: 6,
-  climateServeCooldownSec: 480,
+  /** Climate neighbor serves needed for Era 8 (raised under late-depth megaplan). */
+  climateServeNeed: 8,
+  climateServeCooldownSec: 1200,
+  /** SAVE 47: climate aisle starve / restock. */
+  climateStarveSec: 600,
+  climateStarvePullMul: 0.55,
+  climateRestockQty: 18,
   /** Stop settlements after circuit credit (Era 9). */
   settlementNeed: 6,
-  settlementEtaSec: 900,
+  settlementEtaSec: 2400,
+  /** SAVE 47: bonded cage releases. */
+  bondedReleaseNeed: 6,
+  bondedReleaseQty: 12,
   /** SAVE 34 stop tax, per settled circuit while it stands. Spoil cuts that circuit's route weight. */
   stopSpoilCut: 0.12,
   /** Tariff cuts the freight trickle (per tariffed circuit, floored). */
@@ -1486,16 +1502,24 @@ export const HORIZON = {
   stopDelayPerCircuit: 0.08,
   stopDelayCap: 0.24,
   /** Yield hauls after season chore (Era 10). */
-  yieldHaulNeed: 4,
-  yieldHaulSec: 1200,
+  yieldHaulNeed: 6,
+  yieldHaulSec: 2100,
+  /** SAVE 47: nursery stock from locked bed. */
+  nurseryHaulQty: 14,
   /** Habit watches after phrase credit (Era 11). */
-  habitWatchNeed: 5,
-  habitWatchSec: 900,
+  habitWatchNeed: 10,
+  habitWatchSec: 2400,
+  /** SAVE 47: signalware facing lock while habit is posted. */
+  habitFacingLockSec: 960,
+  habitFacingMismatchMul: 0.7,
   /** Clause seatings after keep (Era 12). */
   clauseSeatingNeed: 4,
-  /** +80 each in 4.0 real — Era 12 landed ~145s under the 40h floor. */
-  clauseSeatingSec: 800,
-  clauseSeatingGapSec: 640,
+  /** Raised under late-depth megaplan (lengthen past ~50h). */
+  clauseSeatingSec: 4800,
+  clauseSeatingGapSec: 3000,
+  /** SAVE 47: treaty facing ban after a hearing. */
+  treatyBanSec: 720,
+  treatyBanPullMul: 0.6,
   /** Accept rehearsal desk gap after clever fill (post–Era 12 desk; does not move the door). */
   acceptRehearsalSec: 900,
   /** SAVE 35: a rehearsal at ≥0.85 still misses this often and scratches the weakest line. */
@@ -1638,7 +1662,7 @@ export const LATE = {
   seedVaultCapBase: 20,
   seedVaultPerStorage: 30,
   cryoArkDecayMul: 0.5,
-  annexSeatsBase: 4,
+  annexSeatsBase: 6,
   annexSeatsPerPlaza: 2,
   tasterMatchPerLevel: 0.03,
   diplomatSealCutPerLevel: 0.04,

@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { facingsFor } from '../../content/depth'
 import { CHARTER_AXES, HUNGRY_MUTATORS } from '../../content/lateEras'
+import { LATE_UI_COPY } from '../../content/lateDepthUiCopy'
 import { can } from '../../sim/commands'
 import { DEPTH, FLEET } from '../../sim/balance'
 import { engine } from '../../sim/engine'
+import type { PrestigeMutatorId } from '../../sim/state'
 import { endingOpen } from '../../sim/systems/endings'
 import type { RebrandCarry } from '../../sim/systems/prestige'
 import { rationBoardBehind } from '../../sim/systems/rivals'
@@ -15,7 +18,7 @@ import {
   replicationPerMin,
   warResist,
 } from '../../sim/systems/fleet'
-import { money, qty } from '../format'
+import { clock, money, qty } from '../format'
 import { useGame } from '../GameContext'
 import { ConfirmModal, type ConfirmSpec } from '../components/ConfirmModal'
 import { PrestigeKeepSheet } from '../components/PrestigeKeepSheet'
@@ -25,6 +28,13 @@ import { FleetHarborScene } from '../scenes/live'
 
 type BargeClass = 'hauler' | 'replicator' | 'ark'
 const BARGE_CLASSES: BargeClass[] = ['hauler', 'replicator', 'ark']
+const CRYO_RIDE_CLASSES: BargeClass[] = ['hauler', 'ark', 'replicator']
+const HUNGRY_DRAFT_LAWS: { id: PrestigeMutatorId; label: string }[] = [
+  { id: 'fasterSpoil', label: 'Faster spoil' },
+  { id: 'richerYield', label: 'Richer yield' },
+  { id: 'weirdElasticity', label: 'Weird price' },
+  { id: 'expensiveAds', label: 'Expensive ads' },
+]
 
 function eta(sec: number): string {
   if (sec < 90) return `${Math.ceil(sec)}s`
@@ -57,6 +67,9 @@ export function FleetPanel() {
   const [confirm, setConfirm] = useState<ConfirmSpec | null>(null)
   const [acceptOpen, setAcceptOpen] = useState(false)
   const [carry, setCarry] = useState<RebrandCarry>(null)
+  const [cryoFacingId, setCryoFacingId] = useState('frost-brick')
+  const [cryoClass, setCryoClass] = useState<BargeClass>('hauler')
+  const [draftLaw, setDraftLaw] = useState<PrestigeMutatorId>('richerYield')
   const f = s.fleet
 
   const showEnding = endingOpen(s) || !!s.memos['universal-ration'] || s.era >= 6
@@ -123,6 +136,25 @@ export function FleetPanel() {
   // Tray wraps failReason in a <p>, so the Read jump sits directly under the tray instead.
   const launchNeedsRead = !launchCheck.ok && needsRead(launchCheck.reason)
 
+  const cryoFacings = facingsFor('cryo')
+  const cryoFacing =
+    cryoFacings.find((f) => f.id === cryoFacingId) ?? cryoFacings[0] ?? null
+  const cryoFacingResolved = cryoFacing?.id ?? 'frost-brick'
+  const cryoCheck = can(s, {
+    type: 'rideCryoBay',
+    facingId: cryoFacingResolved,
+    bargeClass: cryoClass,
+  })
+  const draftCheck = can(s, { type: 'draftHungryLaw', law: draftLaw })
+  const cryoDone = s.depth?.cryoRidesDone ?? 0
+  const drafts = s.depth?.hungryDrafts ?? 0
+  const cryoRideLeft = Math.max(0, (s.depth?.cryoRide?.until ?? 0) - s.time)
+  const draftCoolLeft = Math.max(0, (s.depth?.hungryDraftUntil ?? 0) - s.time)
+  const cryoCopy = LATE_UI_COPY['fleet-cryo']
+  const draftCopy = LATE_UI_COPY['fleet-hungry']
+  const showCryo = s.era >= 5 && !!s.categories.cryo
+  const showDraft = s.era >= 6 && !!s.categories.reclaim
+
   const secondaries = [
     ...(showStamp
       ? [
@@ -134,6 +166,41 @@ export function FleetPanel() {
             disabled: !stampCheck.ok,
             title: 'Stamp the ration ledger — free.',
             onClick: () => dispatch({ type: 'stampLedger' }),
+          },
+        ]
+      : []),
+    ...(showCryo
+      ? [
+          {
+            key: 'cryo',
+            label: cryoDone < FLEET.cryoRideNeed ? 'Cryo bay ride' : 'Extra cryo ride',
+            fact: `${cryoDone}/${FLEET.cryoRideNeed}`,
+            coachId: 'fleet-cryo-ride',
+            disabled: !cryoCheck.ok,
+            title: cryoCheck.ok
+              ? `${cryoCopy?.tip ?? 'Ride cryo.'} ${cryoFacing?.name ?? cryoFacingResolved} on a ${cryoClass}.`
+              : cryoCheck.reason,
+            onClick: () =>
+              dispatch({
+                type: 'rideCryoBay',
+                facingId: cryoFacingResolved,
+                bargeClass: cryoClass,
+              }),
+          },
+        ]
+      : []),
+    ...(showDraft
+      ? [
+          {
+            key: 'draft',
+            label: drafts < DEPTH.hungryDraftNeed ? 'Draft Hungry law' : 'Revise Hungry law',
+            fact: `${drafts}/${DEPTH.hungryDraftNeed}`,
+            coachId: 'fleet-hungry-draft',
+            disabled: !draftCheck.ok,
+            title: draftCheck.ok
+              ? `${draftCopy?.tip ?? 'Draft at the Hold.'} ${HUNGRY_DRAFT_LAWS.find((l) => l.id === draftLaw)?.label ?? draftLaw}.`
+              : draftCheck.reason,
+            onClick: () => dispatch({ type: 'draftHungryLaw', law: draftLaw }),
           },
         ]
       : []),
@@ -256,7 +323,11 @@ export function FleetPanel() {
       </Sheet>
           </>
         }
-        purpose="Send haulers on pocket trips."
+        purpose={
+          showCryo || showDraft
+            ? `${cryoCopy?.header ?? 'Cryo'} · ${draftCopy?.header ?? 'Hungry'} · pocket trips`
+            : 'Send haulers on pocket trips.'
+        }
         department="Fleet"
         room={<FleetHarborScene />}
         tray={{
@@ -318,7 +389,65 @@ export function FleetPanel() {
             {s.era >= 6 && rationWeekLeft > 0 ? (
               <StatusChip tone="waiting">Ration week {eta(rationWeekLeft)}</StatusChip>
             ) : null}
+            {cryoRideLeft > 0 ? (
+              <StatusChip tone="waiting" title="Cryo bay ride in progress.">
+                Cryo ride · {clock(cryoRideLeft)}
+              </StatusChip>
+            ) : null}
+            {draftCoolLeft > 0 ? (
+              <StatusChip tone="waiting" title="Hungry draft cooling before the next stamp.">
+                Draft cool · {clock(draftCoolLeft)}
+              </StatusChip>
+            ) : null}
+            {s.rivals?.hullwake && !s.rivals.hullwake.bought ? (
+              <StatusChip
+                tone="warn"
+                title="Hullwake Salvage skims reclaim until you price-war or buy them out."
+              >
+                Hullwake on reclaim
+              </StatusChip>
+            ) : null}
           </div>
+
+          {showCryo ? (
+            <div className="p6-stack" style={{ gap: '0.35rem' }} data-coach-id="fleet-cryo-ride">
+              <p className="ge-muted">{cryoCopy?.tip ?? 'Pick a cryo facing and barge class, then ride.'}</p>
+              <SegmentedControl
+                aria-label="Cryo facing"
+                value={cryoFacingResolved}
+                onChange={setCryoFacingId}
+                options={cryoFacings.map((f) => ({
+                  value: f.id,
+                  label: f.name,
+                  title: f.blurb,
+                }))}
+              />
+              <SegmentedControl
+                aria-label="Cryo barge class"
+                value={cryoClass}
+                onChange={(v) => setCryoClass(v as BargeClass)}
+                options={CRYO_RIDE_CLASSES.map((c) => ({
+                  value: c,
+                  label: c === 'hauler' ? 'Hauler' : c === 'ark' ? 'Ark' : 'Replicator',
+                }))}
+              />
+            </div>
+          ) : null}
+
+          {showDraft ? (
+            <div className="p6-stack" style={{ gap: '0.35rem' }} data-coach-id="fleet-hungry-draft">
+              <p className="ge-muted">{draftCopy?.tip ?? 'Pick which Hungry law to revise.'}</p>
+              <SegmentedControl
+                aria-label="Hungry law"
+                value={draftLaw}
+                onChange={(v) => setDraftLaw(v as PrestigeMutatorId)}
+                options={HUNGRY_DRAFT_LAWS.map((l) => ({
+                  value: l.id,
+                  label: l.label,
+                }))}
+              />
+            </div>
+          ) : null}
 
           <SegmentedControl
             aria-label="Barge class"

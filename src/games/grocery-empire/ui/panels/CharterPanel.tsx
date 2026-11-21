@@ -1,14 +1,17 @@
 import { scrollToDesk } from '../kit/desk'
 import { useState } from 'react'
 import { MENUS } from '../../content/menus'
+import { FACING_BY_ID } from '../../content/depth'
+import { LATE_UI_COPY } from '../../content/lateDepthUiCopy'
 import { CHARTERS, CLAUSES, CLAUSE_BY_ID, type CharterId, type ClauseDef } from '../../content/horizon'
 import { can } from '../../sim/commands'
 import { HORIZON } from '../../sim/balance'
 import { canAmendHearing, charterNetworkMul, embassyCost, pendingSeatClause } from '../../sim/systems/horizon'
+import { treatyPullMul } from '../../sim/systems/lateDepth'
 import { useGame } from '../GameContext'
 import { Button, Sheet } from '../kit'
-import type { VerbTrayProps } from '../play'
-import { money } from '../format'
+import { StatusChip, type VerbTrayProps } from '../play'
+import { clock, money } from '../format'
 import { ConfirmModal, type ConfirmSpec } from '../components/ConfirmModal'
 import { HubStage } from '../components/HubStage'
 import { HorizonGoalStrip } from '../horizon/HorizonGoalStrip'
@@ -335,6 +338,35 @@ export function CharterPanel() {
           <strong>{pocket(h.seal, numberFormat)}</strong>
           <span>+{sealRate.toFixed(2)}/s</span>
         </p>
+        {s.categories.treaty || s.depth?.treatyUnlocks || (s.depth?.treatyBanUntil ?? 0) > s.time || s.rivals?.concord ? (
+          <div className="ge-chip-row" aria-label="Treaty depth" data-coach-id="charter-treaty">
+            {s.categories.treaty ? (
+              <StatusChip
+                tone={(s.depth?.treatyUnlocks ?? 0) > 0 ? 'ready' : 'waiting'}
+                title={LATE_UI_COPY['charter-treaty']?.tip}
+              >
+                Treaty unlocks · {s.depth?.treatyUnlocks ?? 0}
+                {s.depth?.facings?.treaty
+                  ? ` · ${FACING_BY_ID[s.depth.facings.treaty]?.name ?? s.depth.facings.treaty}`
+                  : ''}
+              </StatusChip>
+            ) : null}
+            {treatyPullMul(s) < 1 ? (
+              <StatusChip tone="warn" title="A hearing banned the treaty facing until the docket cools.">
+                Treaty ban · −{Math.round((1 - treatyPullMul(s)) * 100)}% ·{' '}
+                {clock(Math.max(0, (s.depth?.treatyBanUntil ?? 0) - s.time))}
+              </StatusChip>
+            ) : null}
+            {s.rivals?.concord && !s.rivals.concord.bought && hearingDue ? (
+              <StatusChip
+                tone="warn"
+                title="Concord skims treaty stock while a hearing is open. Answer the docket or price-war."
+              >
+                Concord · hearing pressure
+              </StatusChip>
+            ) : null}
+          </div>
+        ) : null}
         {h.charter ? (
           <p className="hz-note">
             {CHARTERS[h.charter].name} is signed. {CHARTERS[h.charter].blurb}

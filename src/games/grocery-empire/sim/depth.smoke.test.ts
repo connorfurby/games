@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GOALS } from '../content/goals'
-import { COLD, DEPTH } from './balance'
+import { COLD, DEPTH, FLEET } from './balance'
 import { can, run } from './commands'
 import { demandBreakdown, demandPerSec } from './formulas'
 import { createInitialState } from './state'
@@ -375,7 +375,7 @@ describe('depth smoke', () => {
     expect(s.fleet.trips.some((t) => t.status === 'wasted')).toBe(true)
   })
 
-  it('era 6 needs pockets + trips + ration + Orbit Mid + Hold + stars', () => {
+  it('era 6 needs pockets + trips + ration + Orbit Mid + Hold + stars + cryo', () => {
     const s = createInitialState(23)
     s.era = 5
     s.fleet.launched = true
@@ -405,6 +405,10 @@ describe('depth smoke', () => {
       arriveAt: 1,
       status: 'done' as const,
     }))
+    for (let i = 0; i < 5; i++) applyTick(s, 1)
+    // Cryo bay rides are the Era 5→6 late-depth gate.
+    expect(s.era).toBe(5)
+    s.depth.cryoRidesDone = FLEET.cryoRideNeed
     for (let i = 0; i < 5; i++) applyTick(s, 1)
     expect(s.era).toBe(6)
     expect(s.depth.rationWeekUntil).toBeGreaterThan(s.time)

@@ -50,6 +50,7 @@ const RIVAL_RING: Record<RivalId, keyof typeof RING> = {
   freshway: 'region',
   megamart: 'world',
   halo: 'orbit',
+  hullwake: 'orbit',
   drift: 'orbit',
   keelmark: 'orbit',
   // Horizon chains sit on the outer band; the Empire map has no deeper ring.

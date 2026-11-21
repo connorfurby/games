@@ -255,7 +255,7 @@ const FOUR: WingId[] = ['corner', 'night', 'produce', 'backroom']
 
 describe('museum sockets', () => {
   it('leaves wing size alone: 25 per wing, Oddities 26', () => {
-    for (const w of WINGS) expect(relicsInWing(w.id).length).toBe(w.id === 'oddities' ? 26 : 25)
+    for (const w of WINGS) expect(relicsInWing(w.id).length).toBe(w.id === 'oddities' ? 30 : 25)
   })
 
   it('three sockets light three finished wings; the fourth stays dark', () => {
@@ -338,8 +338,8 @@ describe('museum sockets', () => {
 // ── SAVE 36 pins ─────────────────────────────────────────────────────────────
 
 describe('SAVE 36 pins', () => {
-  it('SAVE_VERSION is current (46) and a v35 save migrates with the new fields clear', () => {
-    expect(SAVE_VERSION).toBe(46)
+  it('SAVE_VERSION is current (47) and a v35 save migrates with the new fields clear', () => {
+    expect(SAVE_VERSION).toBe(47)
     const s = createInitialState(84)
     s.horizon.endlessBan = { kind: 'clause', id: 'open-hours' }
     s.relics.litWings = ['corner']

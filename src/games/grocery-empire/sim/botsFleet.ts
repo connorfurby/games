@@ -72,6 +72,13 @@ export function pushFleetCampaign(s: GameState, cmds: Command[]): void {
     if (roleCount(s, 'pilot') < 1 && can(s, { type: 'hire', role: 'pilot' }).ok) {
       cmds.push({ type: 'hire', role: 'pilot' })
     }
+    if (roleCount(s, 'cryoTech') < 1 && can(s, { type: 'hire', role: 'cryoTech' }).ok) {
+      cmds.push({ type: 'hire', role: 'cryoTech' })
+    }
+    if (s.categories.cryo) {
+      const ride: Command = { type: 'rideCryoBay', facingId: 'frost-brick', bargeClass: 'hauler' }
+      if (can(s, ride).ok) cmds.push(ride)
+    }
     // Orbit on Mid — Era 6 gate.
     const orbitStaff =
       s.staff.find((m) => m.role === 'pilot') ??
@@ -123,6 +130,23 @@ export function pushFleetCampaign(s: GameState, cmds: Command[]): void {
         cmds.push({ type: 'promoteSteward', staffId: lead.id })
       } else if (can(s, { type: 'hire', role: 'steward' }).ok) {
         cmds.push({ type: 'hire', role: 'steward' })
+      }
+    }
+    if (roleCount(s, 'quartermaster') < 1 && can(s, { type: 'hire', role: 'quartermaster' }).ok) {
+      cmds.push({ type: 'hire', role: 'quartermaster' })
+    }
+    if (roleCount(s, 'stampClerk') < 1 && can(s, { type: 'hire', role: 'stampClerk' }).ok) {
+      cmds.push({ type: 'hire', role: 'stampClerk' })
+    }
+    if (roleCount(s, 'lawRunner') < 1 && can(s, { type: 'hire', role: 'lawRunner' }).ok) {
+      cmds.push({ type: 'hire', role: 'lawRunner' })
+    }
+    // Rotate Hungry drafts so Continue Horizon can fire.
+    for (const law of ['fasterSpoil', 'richerYield', 'weirdElasticity', 'expensiveAds'] as const) {
+      const draft: Command = { type: 'draftHungryLaw', law }
+      if (can(s, draft).ok) {
+        cmds.push(draft)
+        break
       }
     }
     // Continue Horizon needs Incorporate → board agenda → steward.

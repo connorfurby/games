@@ -1,7 +1,16 @@
 import type { CategoryId } from '../categories'
 
 /** Cold-adjacent aisles prefer neighbors; bakery stays clear of household. */
-const COLD_CATS: CategoryId[] = ['produce', 'dairy', 'meat', 'frozen']
+const COLD_CATS: CategoryId[] = [
+  'produce',
+  'dairy',
+  'meat',
+  'frozen',
+  'cryo',
+  'reclaim',
+  'climate',
+  'nursery',
+]
 const BAKERY: CategoryId = 'bakery'
 const HOUSEHOLD: CategoryId = 'household'
 

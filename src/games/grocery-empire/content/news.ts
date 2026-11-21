@@ -5,7 +5,7 @@
  * Protocol: bump GAME_VERSION (patch/minor), prepend a NEWS article, keep newest first.
  */
 
-export const GAME_VERSION = '1.0.10'
+export const GAME_VERSION = '1.0.12'
 
 /** Era bands the News filter offers. `meta` is shell/site news that isn't about an era. */
 export type NewsBand = 'e01' | 'e23' | 'e46' | 'e712' | 'meta'
@@ -53,6 +53,45 @@ export function newsArt(a: NewsArticle): NewsArt {
 
 /** Newest first. Agents: prepend — never bury the latest bulletin. */
 export const NEWS: NewsArticle[] = [
+  {
+    id: '2026-11-21-late-depth-desk',
+    bands: ['e712', 'e46'],
+    date: '2026-11-21',
+    version: '1.0.12',
+    kicker: 'Desk',
+    art: 'worlds',
+    headline: 'Late desks show pressure, and Next Goal names the new verbs',
+    dek: 'Cultivars through Last Aisle carry status chips. Rivals name their lock, jam, undercut, or list line. Spine goals teach habit locks, treaty unlocks, and list-scratch staff.',
+    body: [
+      'Every late Worlds desk now surfaces the aisle loop that was easy to miss: nursery hauls and Verdant undercuts on Cultivars, habit locks and Static jams on Signal, treaty unlocks and Concord hearings on Charter, facing scratches and Ration lines on Last Aisle.',
+      'Rivals cards show the live pressure instead of only the next store timer. Drift, Keelmark, Verdant, Static, and Ration pressure can be cleared from the desk (or Rivals) without a buyout. Next Goal adds habit-facing, treaty-unlock, and list-scratch staff steps so the bot and the HUD teach the same verbs.',
+    ],
+    highlights: [
+      { label: 'Chips', text: 'Cultivar, Signal, Charter, Last Aisle, and Rivals pressure rows.', band: 'e712' },
+      { label: 'Clear', text: 'Answer Drift / Keelmark / Verdant / Static / Ration without buyout.', band: 'e712' },
+      { label: 'Goals', text: 'Habit lock, treaty unlock, soften list scratches.', band: 'e712' },
+    ],
+  },
+  {
+    id: '2026-11-20-late-depth',
+    bands: ['e46', 'e712'],
+    date: '2026-11-20',
+    version: '1.0.11',
+    kicker: 'Release',
+    art: 'worlds',
+    headline: 'Eras 5–12 open new aisles and departments',
+    dek: 'Cryo through Last Aisle join the floor. Hold, Exchange, Greenhouse, Relay, Embassy, and Endless desks staff up. The campaign lengthens past fifty hours.',
+    body: [
+      'Late eras used to open hubs and one gate each. They now open a new aisle and a department with the same density as the early store — cryo, reclaim, climate, bonded, nursery, signalware, treaty, and the Last Aisle itself.',
+      'Orbit gains a Cryo Tech and bay rides. The Hold drafts Hungry laws mid-era. Climate guests starve the climate aisle until a world restock. Bonded crates need a customs stamp. Nursery waits on a locked bed. Posted habits lock signalware. Seated clauses unlock treaty goods; hearings can ban them. A missed rehearsal scratches the Last Aisle facing.',
+      'Hullwake Salvage opens in Era 6 and raids reclaim. Gate counts and wait gaps are longer on purpose — plan for a campaign that lands Last Aisle well past the old forty-hour mark.',
+    ],
+    highlights: [
+      { label: 'Aisles', text: 'Eight new categories from Era 5 through 12.', band: 'e46' },
+      { label: 'Departments', text: 'Hold plus Exchange, Greenhouse, Relay, Embassy, Endless.', band: 'e712' },
+      { label: 'Pacing', text: 'Era 12 plan window raised toward 76–90 hours.', band: 'meta' },
+    ],
+  },
   {
     id: '2026-11-20-crew-and-dock',
     bands: ['e01', 'e23'],

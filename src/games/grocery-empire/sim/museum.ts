@@ -19,7 +19,7 @@ import {
   type WingId,
 } from '../content/relics'
 import { effectiveLitWings, relicPerk, wingLightBlock } from '../content/relicPerks'
-import { HORIZON, PRICE } from './balance'
+import { DEPTH, FLEET, HORIZON, PRICE } from './balance'
 import type { GameState } from './state'
 
 export interface Chest {
@@ -265,6 +265,26 @@ export const FEATS: Record<string, { text: string; vague: string; test: (s: Game
   collect100: { vague: 'A wall that is starting to look full.', text: 'Own 100 relics.', test: (_s, m) => relicCount(m) >= 100 },
   chests100: { vague: 'Open, open, open.', text: 'Open 100 chests.', test: (_s, m) => m.opened >= 100 },
   universe: { vague: 'Finish the job in orbit.', text: 'Clear the biomass and reach Era 6.', test: (s) => s.era >= 6 },
+  'cryo-bay': {
+    vague: 'Frost that rode the barge.',
+    text: 'Finish 6 cryo bay rides.',
+    test: (s) => (s.depth?.cryoRidesDone ?? 0) >= Math.min(6, FLEET.cryoRideNeed),
+  },
+  'hungry-draft': {
+    vague: 'Laws written while the stars froze.',
+    text: 'Draft Hungry laws at the Hold (Continue gate).',
+    test: (s) => (s.depth?.hungryDrafts ?? 0) >= Math.min(8, DEPTH.hungryDraftNeed),
+  },
+  'climate-restock': {
+    vague: 'A world that filled an empty aisle.',
+    text: 'Restock the climate aisle from a stocked world once.',
+    test: (s) => (s.depth?.climateRestocks ?? 0) >= 1,
+  },
+  'bonded-release': {
+    vague: 'A stamp that opened a sealed crate.',
+    text: 'Release a bonded crate once.',
+    test: (s) => (s.depth?.bondedReleases ?? 0) >= 1,
+  },
   collect250: { vague: 'Almost everything.', text: 'Own 250 relics.', test: (_s, m) => relicCount(m) >= 250 },
   'hz-ration': {
     vague: 'A board that counted every mouth, and then signed.',

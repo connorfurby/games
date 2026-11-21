@@ -2,7 +2,7 @@ import type { SaveRow } from './database.types'
 import { CLOUD_SLOT_IDS, isCloudSlot, isDevSlot } from './progress'
 import { clearAllSlots, getRawSlot, replaceAllSlots } from './save'
 import { clearCampaignGlances } from './saveGlance'
-import { getSupabase } from './supabase'
+import { accountsEnabled, getSupabase } from './supabase'
 
 const FLUSH_MS = 3000
 const dirty = new Set<string>()
@@ -59,16 +59,16 @@ export function getSyncUser(): string | null {
   return syncUserId
 }
 
-/** Mark a slot dirty after a memory write. No-op when signed out or DevMode. */
+/** Mark a slot dirty after a memory write. No-op when signed out, localhost, or DevMode. */
 export function markDirty(slotId: string) {
-  if (!syncUserId || isDevSlot(slotId)) return
+  if (!accountsEnabled() || !syncUserId || isDevSlot(slotId)) return
   if (!isCloudSlot(slotId) && !/^grocery-empire-slot-[123]$/.test(slotId)) return
   dirty.add(slotId)
   scheduleFlush()
 }
 
 export function markDeleted(slotId: string) {
-  if (!syncUserId || isDevSlot(slotId)) return
+  if (!accountsEnabled() || !syncUserId || isDevSlot(slotId)) return
   void deleteCloudSlot(slotId)
 }
 

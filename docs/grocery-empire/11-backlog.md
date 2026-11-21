@@ -47,15 +47,17 @@ Use this as the “what’s left” list for the next agent. Check items off her
 - Multiplying all costs by a constant “to add length”
 - Lowering pacing CI floors to pass red tests
 - Editing Cursor `.cursor/plans/*` as living docs (update **this pack** instead)
-- Era 13 / twelfth aisle / resizing museum wings
+- Era 13 / resizing museum wings
+
+**User-approved (2026-11-20):** new aisles beyond the old eleven + late departments are **in scope** — see [14-late-depth-megaplan.md](14-late-depth-megaplan.md). Campaign length past ~50h is intentional (raise CI windows after remeasure; never lower floors).
 
 ## If the user says “keep expanding”
 
-**Live generation:** Grocery Empire **40.0** (Phases 0–12). The old [12-expansion-megaplan.md](12-expansion-megaplan.md) is **done** (SAVE 26 era gates) and is not the next work.
+**Live generation:** [14-late-depth-megaplan.md](14-late-depth-megaplan.md) (Eras 5–12 aisle/dept density + lengthen). The old [12-expansion-megaplan.md](12-expansion-megaplan.md) and 40.0 Phases 0–12 are **done**.
 
-Preferred order for a follow-up:
+Preferred order:
 
-1. Human playtest the new decisions; note which still feel like waits.
-2. Remeasure after any DEPTH/HORIZON tweak (`LONG=1` / `LONG_HORIZON=1`).
-3. Add one decision that replaces a wait — never a bare cooldown pad — with goal + bot + pack update.
-4. Only then raise CI windows, with rationale in 07 + 2.0-plan decision log. Never lower floors.
+1. Ship 14 phases (infra → Era 6…12 → rivals → density → pacing → pack).
+2. Remeasure after each era cluster (`LONG=1` / `LONG_HORIZON=1`).
+3. Raise CI windows with rationale in 07 + 2.0-plan decision log. Never lower floors.
+4. Human playtest decisions that still feel like waits.

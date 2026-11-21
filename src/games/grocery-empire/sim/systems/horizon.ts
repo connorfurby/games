@@ -74,6 +74,7 @@ import {
   tickWages,
 } from './horizonTick'
 import { postHabitWatch, postedAgentId, stopDelayMul, tickHorizonVerbs } from './horizonVerbs'
+import { banTreatyFacing } from './lateDepth'
 
 // Public API stays importable from './systems/horizon'.
 export { creditPracticeFiling, ensureHearing, ensureHorizon, ensurePractice, expectedSeasonChore, hearingDocketClear }
@@ -679,6 +680,9 @@ export function canContinueHorizon(s: GameState): string | null {
   if (s.depth?.stewardId == null) return 'Promote a Steward first.'
   if ((s.depth?.ledgerStamps ?? 0) < DEPTH.rationLedgerNeed) {
     return `Stamp the ration ledger ${DEPTH.rationLedgerNeed} times while stars are frozen.`
+  }
+  if ((s.depth?.hungryDrafts ?? 0) < DEPTH.hungryDraftNeed) {
+    return `Draft Hungry laws ${DEPTH.hungryDraftNeed} times at the Hold desk.`
   }
   // Board agenda if Incorporated; Autonomous wipes Reputation and can strand Incorporate.
   if (
@@ -2303,7 +2307,8 @@ export function doSeasonChore(s: GameState, chore: string): string | null {
   s.horizon.bedLockedChore = chore as SeasonChore
   const haul =
     HORIZON.yieldHaulSec * (1 - Math.min(0.35, upgradeEffect(s, 'yield-haul-pad')))
-  s.horizon.haulUntil = Math.max(s.horizon.haulUntil, s.time + haul)
+  // Do not push a pending haul further — seasons are shorter than the haul ETA when padded.
+  if ((s.horizon.haulUntil ?? 0) <= s.time) s.horizon.haulUntil = s.time + haul
   log(s, `Season chore: ${chore}. A harvest is ready to bring in.`, 'good')
   return null
 }
@@ -2350,6 +2355,8 @@ export function answerHearing(s: GameState): string | null {
   docket.pendingClause = null
   s.horizon.hearingClause = null
   s.depth.hearingAnswered = docket.answered >= docket.needed
+  // SAVE 47: hearings can ban the treaty facing.
+  banTreatyFacing(s)
   if (s.depth.hearingAnswered) {
     log(s, 'Hearing docket clear. The charter may be signed.', 'good')
   } else {
@@ -2430,14 +2437,17 @@ export function maybeOpenEras(s: GameState) {
     const scores = h.planets.filter((p) => p.stocked && p.gateCredited).map((p) => p.score)
     const surveyOk = !!s.depth?.surveyShiftOnce
     const climateOk = (h.climateServed ?? 0) >= HORIZON.climateServeNeed
+    const restockOk = (s.depth?.climateRestocks ?? 0) >= Math.min(4, HORIZON.climateServeNeed)
     const fast =
       surveyOk &&
       climateOk &&
+      restockOk &&
       practice.planogram.left === 0 &&
       countAtLeast(scores, FAST_SCORE) >= HORIZON.fastWorlds
     const slow =
       surveyOk &&
       climateOk &&
+      restockOk &&
       practice.planogram.credited >= HORIZON.slowWorlds &&
       countAtLeast(scores, STANDARD_SCORE) >= HORIZON.slowWorlds
     if (fast || slow) setEra(s, 8)
@@ -2446,13 +2456,16 @@ export function maybeOpenEras(s: GameState) {
     const scores = h.circuits.filter((c) => c.gateCredited).map((c) => c.score)
     const stevedoreOk = s.staff.some((m) => m.role === 'stevedore')
     const settled = (h.settlements ?? 0) >= HORIZON.settlementNeed
+    const bondedOk = (s.depth?.bondedReleases ?? 0) >= HORIZON.bondedReleaseNeed
     const fast =
       practice.convoy.left === 0 &&
       stevedoreOk &&
       settled &&
+      bondedOk &&
       countAtLeast(scores, FAST_SCORE) >= HORIZON.fastCircuits
     const slow =
       settled &&
+      bondedOk &&
       practice.convoy.credited >= HORIZON.slowCircuits &&
       countAtLeast(scores, STANDARD_SCORE) >= HORIZON.slowCircuits
     if (fast || slow) setEra(s, 9)
@@ -2460,15 +2473,17 @@ export function maybeOpenEras(s: GameState) {
   if (s.era < 10 && s.era >= 9) {
     const practiceOk = practice.cross.left === 0
     const haulsOk = (h.haulsDone ?? 0) >= HORIZON.yieldHaulNeed
+    const nurseryOk = (s.depth?.nurseryHauls ?? 0) >= Math.min(4, HORIZON.yieldHaulNeed)
     const namedFast =
       practiceOk &&
       haulsOk &&
+      nurseryOk &&
       (h.namedBest + 1e-9 >= FAST_SCORE ||
         h.plots.some((p) => {
           const named = p.namedId || namedFromChild(p.child)?.id
           return !!named && plotScore(s, p.child) + 1e-9 >= FAST_SCORE
         }))
-    const slow = practiceOk && haulsOk && h.seasonsSeen >= 4 && h.weakYears >= 2
+    const slow = practiceOk && haulsOk && nurseryOk && h.seasonsSeen >= 4 && h.weakYears >= 2
     if (namedFast || slow) setEra(s, 10)
   }
   if (s.era < 11 && s.era >= 10) {

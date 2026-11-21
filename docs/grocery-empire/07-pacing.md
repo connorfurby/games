@@ -14,28 +14,22 @@ The campaign bot is a steady, unhurried player. Real players who solve puzzles b
 | Era 2 | `> 3.5 h` and `≤ 5 h` | Default |
 | Era 3 | `> 8 h` and `≤ 11 h` | `LONG=1` |
 | Era 4 | `> 13 h` and `≤ 16 h` | `LONG=1` |
-| Era 5 | `> 17 h` and `≤ 21 h` | `LONG=1` |
-| Era 6 | `> 22 h` and `≤ 27 h` (≤28 h sim) | `LONG=1` |
-| Era 12 | `> 40 h` and `≤ 50 h` | `LONG_HORIZON=1` (50 h budget) |
+| Era 5 | `> 20 h` and `≤ 24 h` | `LONG=1` (SAVE 47 cryo rides + berth) |
+| Era 6 | `> 28 h` and `≤ 34 h` (≤40 h sim) | `LONG=1` (SAVE 47 cryo serial rides) |
+| Era 7 | `> 36 h` and `≤ 42 h` | `LONG_HORIZON=1` |
+| Era 8 | `> 38 h` and `≤ 48 h` | `LONG_HORIZON=1` |
+| Era 9 | `> 42 h` and `≤ 55 h` | `LONG_HORIZON=1` |
+| Era 10 | `> 46 h` and `≤ 58 h` | `LONG_HORIZON=1` |
+| Era 11 | `> 55 h` and `≤ 70 h` | `LONG_HORIZON=1` |
+| Era 12 | `> 64 h` and `≤ 80 h` | `LONG_HORIZON=1` (120 h budget) |
 
-## Measured bot (seed 1 · SAVE **36** / 40.0 prove 2026-11-16)
+## Measured bot
 
-Landings held through Phases 5–7 decisions (bot still takes the slow legal branch: mid flyer, exam-ready then clean, standard charter, default clauses).
+**Pre–SAVE 47 (seed 1 · SAVE 36 / 40.0):** Era 12 ≈ **40.1 h**. Default Era 1–2 still ~25.8 min / 3.50 h.
 
-| Era | Measured |
-| --- | --- |
-| 1 | ~25.8 min (baskets; layaway finishes at 13.5 min) |
-| 2 | ~3.50 h (open days + dock check-ins; band lock / hot-trait) |
-| 3 | ~8.57 h |
-| 4 | ~13.21 h |
-| 5 | ~17.88 h (exam holds + dispatch cycle) |
-| 6 | ~23.54 h (pocket trip ETA + berth turnaround) |
-| 7 | ~24.7 h |
-| 8 | ~28.6 h |
-| 9 | ~32.1 h |
-| 10 | ~35.1 h |
-| 11 | ~39.1 h (SAVE 35) |
-| 12 | ~40.1 h (clause seating pad; still ≤50 h) |
+**SAVE 47 late-depth (remeasured seed 1):** Era 3 **8.13 h** · 4 **14.27 h** · 5 **21.28 h** · 6 **28.31 h** · 7 **36.85 h** · 8 **40.68 h** · 9 **44.53 h** · 10 **48.66 h** · 11 **59.21 h** · 12 **67.05 h**. Megaplan aspirational 76–90 h Era 12 waits on expanding unique-credit caps (circuits/worlds/clauses); ETAs already carry the raise above the old ~40 h.
+
+**Bot note (2026-11-20):** Campaign `LATE_VERBS` was opening unlimited stores before Cold Permit (stars nick below `coldPermitStarMin`). Cap doors at `matchedStoresNeed` pre–Era 3 and restock/serve in `pushChainCampaign` so Era 3 lands ~8.1 h again.
 
 **Note (2026-11-20):** Layaway was a dead tail. Seeds 1 and 42 both had facing, bells, stars, regulars (23.0 min) and the hire-path baskets (27.5 min) done, then sat on slips until 40.5 min. `layawaySlipNeed` 16 → 8 and `layawayVisitGapSec` 150 → 90. Slips now clear at 13.5 min, while regulars (15.0) and baskets are still moving. The door is the basket gate: seed 1 **1546s** (~25.8 min), seed 42 **1553s**. Era 2 did not move (both seeds **12601s**, still just over 3.5 h). CI window lowered on purpose — 35–55 min was the slip wall, and putting it back would restore the idle. Ceiling dropped to 35 min so a return to that wall fails. No `SAVE_VERSION` bump (constants only).
 

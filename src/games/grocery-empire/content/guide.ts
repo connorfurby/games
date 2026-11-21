@@ -1,3 +1,4 @@
+export { LATE_DEPTH_GUIDE } from './lateDepthGuide'
 /** Ops Wiki — strategy + walkthroughs. Spoiler-gated by `era`; GuidePage opens to save era (or spoilers). */
 import { COMPANY_GUIDE, EXTRA_GUIDE } from './guideCompany'
 

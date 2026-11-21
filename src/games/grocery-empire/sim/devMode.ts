@@ -1,6 +1,7 @@
 import { cashLabel } from '@/shared/bn'
 import { clearGameSave, loadGame } from '@/shared/save'
 import { TUTORIALS } from '../content/tutorials'
+import { polishCurrentEraProgress } from './devProgress'
 import { buildDevStage, listDevStages, markTutorialsDone, unlockAllMenus } from './devStages'
 import { deserializeState } from '@/shared/save'
 import { engine } from './engine'
@@ -85,6 +86,8 @@ export function applyDevStage(id: string): boolean {
       next.dialogueQueue = []
       // The bot never opens a lesson; mark them done so the late pages aren't buried under tours.
       markTutorialsDone(next, next.era)
+      // Fill any missing gate memos / dept staff so hubs are actually usable.
+      if (id !== 'fresh' && id !== 'recovery') polishCurrentEraProgress(next)
       log(next, `DevMode stage loaded: ${id}`, 'story')
       engine.replaceState(next)
     })
@@ -92,6 +95,7 @@ export function applyDevStage(id: string): boolean {
   }
   const next = buildDevStage(id)
   if (!next) return false
+  if (id !== 'fresh' && id !== 'recovery') polishCurrentEraProgress(next)
   log(next, `DevMode stage loaded: ${id}`, 'story')
   engine.replaceState(next)
   return true

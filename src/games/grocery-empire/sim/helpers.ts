@@ -406,6 +406,25 @@ export function setEra(s: GameState, era: number) {
     })
     s.stats.storesOpened = Math.max(s.stats.storesOpened, 1)
   }
+  // SAVE 47: late aisles open with their era (cryo also unlocks on first barge).
+  unlockLateAisleForEra(s, era)
+}
+
+/** Late-depth aisle unlocks keyed by era door. */
+function unlockLateAisleForEra(s: GameState, era: number) {
+  const open = (cat: keyof GameState['categories'], label: string) => {
+    if (s.categories[cat]) return
+    s.categories[cat] = true
+    log(s, `${label} unlocked on the flagship.`, 'memo')
+  }
+  if (era >= 5) open('cryo', 'Cryo')
+  if (era >= 6) open('reclaim', 'Reclaim')
+  if (era >= 7) open('climate', 'Climate')
+  if (era >= 8) open('bonded', 'Bonded')
+  if (era >= 9) open('nursery', 'Nursery')
+  if (era >= 10) open('signalware', 'Signalware')
+  if (era >= 11) open('treaty', 'Treaty')
+  if (era >= 12) open('last', 'Last Aisle')
 }
 
 export function clamp(v: number, lo: number, hi: number) {

@@ -1,5 +1,5 @@
 import { BILL_IDS, REGULAR_BY_ID, STORE_TRAIT_BY_ID, policyMatchesTrait, type BillId, type PlaceTraitId } from './depth'
-import { DEPTH, HORIZON, LOT_SURVEY_LIFETIME } from '../sim/balance'
+import { DEPTH, FLEET, HORIZON, LOT_SURVEY_LIFETIME } from '../sim/balance'
 import type { Command } from '../sim/commands'
 import { hireCost, staffSeatCap } from '../sim/formulas'
 import { sumQty, waitLabel } from '../sim/helpers'
@@ -1137,16 +1137,31 @@ export const GOALS: GoalDef[] = [
     },
   },
   {
+    id: 'cryo-bay-rides',
+    era: 5,
+    title: 'Ride cryo into the hold',
+    hint: 'Hire a Cryo Tech, then send cryo facings on barge rides from Fleet.',
+    done: (s) => (s.depth?.cryoRidesDone ?? 0) >= FLEET.cryoRideNeed || s.era >= 6,
+    progress: (s) => frac(s.depth?.cryoRidesDone ?? 0, FLEET.cryoRideNeed),
+    action: (s) =>
+      s.staff.some((m) => m.role === 'cryoTech')
+        ? { type: 'rideCryoBay' as const, facingId: 'frost-brick', bargeClass: 'hauler' }
+        : { type: 'hire' as const, role: 'cryoTech' as const },
+  },
+  {
     id: 'clear-biomass',
     era: 5,
     title: 'Hold the line',
-    hint: 'Clear four pockets, feature ration packs, staff the middle shift, and hold off Off-Brand.',
+    hint: 'Clear four pockets, feature ration, cryo rides, staff Mid, and hold off Off-Brand.',
     done: (s) => s.era >= 6,
     counts: (s) => {
       const left: string[] = []
       const cleared = (s.fleet.pockets ?? []).filter((p) => p.left <= 0).length
       if (cleared < 4) left.push(`Pockets ${cleared}/4`)
       if (!s.depth?.facings?.ration) left.push('Feature ration packs')
+      if ((s.depth?.cryoRidesDone ?? 0) < FLEET.cryoRideNeed) {
+        left.push(`Cryo rides ${(s.depth?.cryoRidesDone ?? 0)}/${FLEET.cryoRideNeed}`)
+      }
       if (!s.depth?.orbitMidOnce) left.push('Staff the middle shift')
       if ((s.depth?.driftWar?.step ?? 0) < 3) left.push('Hold off Off-Brand')
       return left.length ? `Still to do: ${left.join(' · ')}` : ''
@@ -1233,17 +1248,33 @@ export const GOALS: GoalDef[] = [
     action: () => ({ type: 'stampLedger' }),
   },
   {
+    id: 'hungry-drafts',
+    era: 6,
+    title: 'Draft Hungry laws',
+    hint: 'Hire a Quartermaster, then revise Hungry laws at the Hold desk.',
+    done: (s) => (s.depth?.hungryDrafts ?? 0) >= DEPTH.hungryDraftNeed || !!s.endingChoice,
+    progress: (s) => frac(s.depth?.hungryDrafts ?? 0, DEPTH.hungryDraftNeed),
+    action: (s) =>
+      s.staff.some((m) => m.role === 'quartermaster' || m.role === 'lawRunner')
+        ? { type: 'draftHungryLaw' as const, law: 'richerYield' as const }
+        : { type: 'hire' as const, role: 'quartermaster' as const },
+  },
+  {
     id: 'ending',
     era: 6,
     title: 'File the ration',
-    hint: 'Stamp the ledger, then continue to the next chapter.',
+    hint: 'Stamp the ledger, draft Hungry laws, then continue to the next chapter.',
     done: (s) => s.endingChoice !== null,
     progress: (s) =>
-      frac(s.depth?.ledgerStamps ?? 0, DEPTH.rationLedgerNeed) * 0.6 + (s.endingChoice ? 0.4 : 0.2),
+      frac(s.depth?.ledgerStamps ?? 0, DEPTH.rationLedgerNeed) * 0.4 +
+      frac(s.depth?.hungryDrafts ?? 0, DEPTH.hungryDraftNeed) * 0.3 +
+      (s.endingChoice ? 0.3 : 0.1),
     action: (s) =>
       (s.depth?.ledgerStamps ?? 0) < DEPTH.rationLedgerNeed
         ? { type: 'stampLedger' }
-        : { type: 'continueHorizon' },
+        : (s.depth?.hungryDrafts ?? 0) < DEPTH.hungryDraftNeed
+          ? { type: 'draftHungryLaw', law: 'richerYield' }
+          : { type: 'continueHorizon' },
   },
   // ── Era 7 · Pantry of Worlds
   {
@@ -1321,6 +1352,27 @@ export const GOALS: GoalDef[] = [
       if (stockedCount(s) >= 1) return { type: 'serveClimateNeighbor' }
       const open = s.horizon?.planets.find((p) => p.revealed && !p.stocked)
       return open ? { type: 'fileStandardPlanogram', planetId: open.id } : { type: 'launchProbe' }
+    },
+  },
+  {
+    id: 'climate-restock',
+    era: 7,
+    title: 'Restock Climate from a world',
+    hint: 'When guests empty Climate, hire a Climate Steward and restock from a stocked world on Planets.',
+    done: (s) => (s.depth?.climateRestocks ?? 0) >= 1 || s.era >= 8,
+    progress: (s) =>
+      (s.depth?.climateRestocks ?? 0) >= 1
+        ? 1
+        : s.categories.climate
+          ? 0.4
+          : stockedCount(s) >= 1
+            ? 0.2
+            : 0.1,
+    action: (s) => {
+      if (!s.staff.some((m) => m.role === 'climateSteward' || m.role === 'surveyor')) {
+        return { type: 'hire' as const, role: 'climateSteward' as const }
+      }
+      return { type: 'restockClimate' as const }
     },
   },
   {
@@ -1402,6 +1454,26 @@ export const GOALS: GoalDef[] = [
     action: () => ({ type: 'unpackBonded', count: 1, kind: 'dry' }),
   },
   {
+    id: 'bonded-releases',
+    era: 8,
+    title: 'Stamp bonded releases',
+    hint: 'Settle a stop to arm a crate, hire Customs or a Broker, then stamp spoil / tariff / delay at Exchange.',
+    done: (s) =>
+      (s.depth?.bondedReleases ?? 0) >= HORIZON.bondedReleaseNeed || s.era >= 9,
+    progress: (s) => frac(s.depth?.bondedReleases ?? 0, HORIZON.bondedReleaseNeed),
+    action: (s) => {
+      if (
+        !s.staff.some(
+          (m) => m.role === 'customsClerk' || m.role === 'broker' || m.role === 'stevedore',
+        )
+      ) {
+        return { type: 'hire' as const, role: 'customsClerk' as const }
+      }
+      if (!s.depth?.bondedPending) return { type: 'settleStop' as const }
+      return { type: 'releaseBonded' as const, kind: 'spoil' as const }
+    },
+  },
+  {
     id: 'settle-stop-tax',
     era: 8,
     title: 'Settle a stop with a cost',
@@ -1450,6 +1522,29 @@ export const GOALS: GoalDef[] = [
     progress: (s) => (s.horizon?.plots.some((p) => p.child.length > 0) ? 1 : 0),
     cash: () => 0,
     action: () => ({ type: 'fileStandardCross' }),
+  },
+  {
+    id: 'nursery-hauls',
+    era: 9,
+    title: 'Haul nursery from a locked bed',
+    hint: 'Unlock Nursery, lock a season bed (do the chore), then haul — Greenhouse stocks the aisle.',
+    done: (s) => (s.depth?.nurseryHauls ?? 0) >= 1 || s.era >= 10,
+    progress: (s) =>
+      (s.depth?.nurseryHauls ?? 0) >= 1
+        ? 1
+        : s.horizon?.bedLockedChore
+          ? 0.6
+          : s.categories.nursery
+            ? 0.3
+            : 0.1,
+    action: (s) => {
+      if (!s.horizon?.bedLockedChore) {
+        const chore = (['water', 'cover', 'harvest', 'rest'] as const)[(s.horizon?.season ?? 0) % 4]!
+        return { type: 'doSeasonChore' as const, chore }
+      }
+      if ((s.horizon?.haulUntil ?? 0) > 0) return { type: 'haulYield' as const }
+      return { type: 'fileStandardCross' as const }
+    },
   },
   {
     id: 'season-chore',
@@ -1580,6 +1675,23 @@ export const GOALS: GoalDef[] = [
     action: (s) => postHabitAction(s),
   },
   {
+    id: 'habit-facing-lock',
+    era: 10,
+    title: 'Lock a signalware facing',
+    hint: 'Unlock Signalware, then post a habit — the post locks one facing. Mismatch kits pull less until the watch ends.',
+    done: (s) => (s.depth?.habitFacingLocks ?? 0) >= 1 || s.era >= 11,
+    progress: (s) =>
+      (s.depth?.habitFacingLocks ?? 0) >= 1
+        ? 1
+        : s.horizon?.postedHabit
+          ? 0.7
+          : s.categories.signalware
+            ? 0.3
+            : 0.1,
+    counts: (s) => phraseCounts(s),
+    action: (s) => postHabitAction(s),
+  },
+  {
     id: 'first-agent',
     era: 10,
     title: 'Open the charter',
@@ -1678,6 +1790,30 @@ export const GOALS: GoalDef[] = [
     },
   },
   {
+    id: 'treaty-unlock',
+    era: 11,
+    title: 'Unlock a treaty facing',
+    hint: 'Open Treaty, keep a clause, then seat it — each seating unlocks a treaty facing. Hearings can ban it cold.',
+    done: (s) => (s.depth?.treatyUnlocks ?? 0) >= 1 || s.era >= 12,
+    progress: (s) =>
+      (s.depth?.treatyUnlocks ?? 0) >= 1
+        ? 1
+        : (s.horizon?.seatingUntil ?? 0) > 0
+          ? 0.7
+          : s.categories.treaty
+            ? 0.35
+            : 0.1,
+    counts: (s) => seatingCounts(s),
+    action: (s) => {
+      if ((s.horizon?.seatingUntil ?? 0) > 0) return { type: 'seatClause' as const }
+      const have = s.horizon?.clauses ?? []
+      const next = (['open-hours', 'local-shelf', 'one-price', 'cold-law'] as const).find(
+        (id) => !have.includes(id),
+      )
+      return next ? { type: 'toggleClause' as const, id: next } : { type: 'seatClause' as const }
+    },
+  },
+  {
     id: 'charter-signed',
     era: 11,
     title: 'Sign the charter',
@@ -1762,6 +1898,31 @@ export const GOALS: GoalDef[] = [
     // Below the mean a rehearsal always scratches a line, so the one-click waits for 0.85.
     action: (s) =>
       (s.horizon?.listScore ?? 0) + 1e-9 >= HORIZON.listAcceptScore ? { type: 'rehearseAccept' } : null,
+  },
+  {
+    id: 'last-scratch-staff',
+    era: 12,
+    title: 'Soften list scratches',
+    hint: 'Hire a List Keeper or Rehearsal Clerk before practice misses wipe the Last Aisle facing. Soft staff swaps the facing instead of blanking it.',
+    done: (s) =>
+      !!s.horizon?.ending ||
+      s.staff.some((m) => m.role === 'listKeeper' || m.role === 'rehearsalClerk') ||
+      (s.depth?.lastFacingScratches ?? 0) >= 1,
+    progress: (s) =>
+      s.staff.some((m) => m.role === 'listKeeper' || m.role === 'rehearsalClerk') ||
+      (s.depth?.lastFacingScratches ?? 0) >= 1 ||
+      !!s.horizon?.ending
+        ? 1
+        : s.categories.last
+          ? 0.4
+          : 0.1,
+    counts: (s) => listCounts(s),
+    action: (s) =>
+      s.staff.some((m) => m.role === 'listKeeper' || m.role === 'rehearsalClerk')
+        ? (s.horizon?.listScore ?? 0) + 1e-9 >= HORIZON.listAcceptScore
+          ? { type: 'rehearseAccept' as const }
+          : { type: 'fileStandardList' as const }
+        : { type: 'hire' as const, role: 'listKeeper' as const },
   },
   {
     id: 'franchise-every-world',

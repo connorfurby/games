@@ -31,6 +31,15 @@ import {
   openHearingSession,
 } from './horizonCore'
 import { maybeOpenEras, refreshListScore } from './horizon'
+import {
+  armBondedRelease,
+  banTreatyFacing,
+  grantNurseryFromBed,
+  lockHabitFacing,
+  scratchLastFacing,
+  starveClimateAisle,
+  unlockTreatyFacing,
+} from './lateDepth'
 
 function planetClimateOf(planetId: string): PlanetClimate | null {
   return PLANET_BY_ID[planetId]?.climate ?? null
@@ -117,6 +126,8 @@ export function serveClimateNeighbor(s: GameState): string | null {
     HORIZON.climateServeCooldownSec * (1 - Math.min(0.35, upgradeEffect(s, 'climate-serve-pad')))
   h.nextClimateAt = s.time + cd
   h.climateGuest = climates[(h.climateServed + 1) % Math.max(1, climates.length)] ?? want ?? null
+  // SAVE 47: guest ban also starves the climate aisle until a world restock.
+  starveClimateAisle(s)
   log(s, `Climate neighbor served ${h.climateServed}/${HORIZON.climateServeNeed}.`, 'good')
   maybeOpenEras(s)
   return null
@@ -178,6 +189,8 @@ export function settleStop(s: GameState): string | null {
   h.pendingStop = null
   h.settlements = (h.settlements ?? 0) + 1
   h.settlementUntil = 0
+  // SAVE 47: settling arms a bonded crate for release.
+  armBondedRelease(s)
   log(
     s,
     pending
@@ -203,6 +216,7 @@ export function haulYield(s: GameState): string | null {
   const h = s.horizon
   h.haulsDone = (h.haulsDone ?? 0) + 1
   h.haulUntil = 0
+  grantNurseryFromBed(s)
   log(s, `Harvest brought in (${h.haulsDone}/${HORIZON.yieldHaulNeed}).`, 'good')
   maybeOpenEras(s)
   return null
@@ -241,6 +255,7 @@ export function seatClause(s: GameState): string | null {
   const gap =
     HORIZON.clauseSeatingGapSec * (1 - Math.min(0.35, upgradeEffect(s, 'clause-seat-pad')))
   h.seatingGapUntil = s.time + gap
+  unlockTreatyFacing(s)
   const name = clause ? (CLAUSE_BY_ID[clause]?.name ?? clause) : 'Clause'
   log(s, `${name} made final (${h.seatingsDone}/${HORIZON.clauseSeatingNeed}).`, 'good')
   // Concord asks about what you seat.
@@ -303,6 +318,7 @@ export function rehearseAccept(s: GameState): string | null {
     h.rehearsalScratch = idx
     h.acceptRehearsal = false
     h.acceptRehearsalUntil = s.time + HORIZON.rehearsalRetrySec
+    scratchLastFacing(s)
     log(
       s,
       idx >= 0
@@ -333,6 +349,7 @@ export function postHabitWatch(s: GameState, habit: AgentHabit, until: number) {
   const h = ensureHorizon(s)
   const agent = h.agents.find((a) => a.habit === habit)
   h.postedHabit = { habit, until, agentId: agent?.id ?? null }
+  lockHabitFacing(s)
   log(
     s,
     agent

@@ -1,4 +1,6 @@
 import type { GameState } from '../sim/state'
+import { LATE_DEPTH_TIPS } from './lateDepthTips'
+import { LATE_DEPTH_TIPS_MORE } from './lateDepthTipsMore'
 
 /** First-unlock tip whispers — one visible at a time, dismissible forever per save. */
 export interface TipDef {
@@ -326,6 +328,8 @@ export const TIPS: TipDef[] = [
     text: 'The Brand Seal in Charter protects you from Off-Brand. It is cheap early and costly once the fight has started.',
     when: (s) => s.era >= 5 && (s.fleet?.charter?.['brand-seal'] ?? 0) === 0 && (s.fleet?.franchises ?? 0) >= 1,
   },
+  ...LATE_DEPTH_TIPS,
+  ...LATE_DEPTH_TIPS_MORE,
 ]
 
 export const TIP_BY_ID: Record<string, TipDef> = Object.fromEntries(TIPS.map((t) => [t.id, t]))

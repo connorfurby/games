@@ -1,6 +1,20 @@
 # Changelog — this chat arc (2026-11)
 
-Two stacked overhauls on Grocery Empire 2.0, then the **2.0 expansion megaplan**, then the **feel overhaul**, then **4.0**, then **40.0**. `SAVE_VERSION` moved **12 → 46**; the company layer is SAVE 44–45; smooth arrivals are SAVE 46.
+Two stacked overhauls on Grocery Empire 2.0, then the **2.0 expansion megaplan**, then the **feel overhaul**, then **4.0**, then **40.0**, then **late-depth (14)**. `SAVE_VERSION` moved **12 → 47**.
+
+## BK. Late-depth desk audit (2026-11-21)
+
+`GAME_VERSION` **1.0.12**. Cultivar / Signal / Charter / Last Aisle status chips + Rivals pressure rows. `clearHorizonRival` wired on Planets / Exchange / Cultivars / Signal / Last Aisle / Rivals trays. Spine goals `habit-facing-lock`, `treaty-unlock`, `last-scratch-staff`. Bot prefers List Keeper / Minutes Clerk when those loops are live. Plan: [14-late-depth-megaplan.md](14-late-depth-megaplan.md).
+
+## BJ. Late-era depth megaplan (2026-11-20)
+
+`GAME_VERSION` **1.0.11**. `SAVE_VERSION` **47**. Living plan: [14-late-depth-megaplan.md](14-late-depth-megaplan.md).
+
+- **Eight aisles:** cryo, reclaim, climate, bonded, nursery, signalware, treaty, last — each with 3 facings; unlock on era door / barge.
+- **Departments:** Hold (6), Exchange (8), Greenhouse (9), Relay (10), Embassy (11), Endless (12); Orbit + Survey deepened. New roles: cryoTech, Hold trio, climateSteward, customsClerk, Endless trio.
+- **Loops:** cryo bay rides; Hungry drafts; climate starve/restock; bonded release; bed→nursery; habit→signalware lock; treaty unlock/ban; Last Aisle scratch on rehearsal miss.
+- **Hullwake** rival (Era 6) raids reclaim. Gate counts/ETAs raised; CI Era 12 plan **>76h ≤90h**.
+- Bots taught; Fleet / Planets / Exchange UI verbs; `sim/systems/lateDepth.ts`.
 
 ## BI. Hire names, dock retirement, mix restock (2026-11-20)
 

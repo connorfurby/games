@@ -32,9 +32,9 @@ When adding a verb: extend the `Command` union, implement `can`/`run`, wire UI +
 
 ## `SAVE_VERSION`
 
-Current: **46** (`sim/balance.ts`). Display version for players is `GAME_VERSION` in `content/news.ts` (separate) — currently **1.0.10**.
+Current: **47** (`sim/balance.ts`). Display version for players is `GAME_VERSION` in `content/news.ts` (separate) — currently **1.0.11**.
 
-Tests that pin it: `horizon.test.ts`, `ge2.smoke.test.ts`, `arrival.test.ts`, others that `expect(SAVE_VERSION).toBe(…)`; `phase6.worlds.test.ts` pins SAVE 34 (v33 → 34 migrate); `phase7.charter.test.ts` pins SAVE 35 (v34 → current); `phase8.loadout.test.ts` pins SAVE 36 fields (`horizon.endlessBan`, `relics.litWings`) while asserting current SAVE; `phase5.stance.test.ts` keeps its v32 → current migrate check. SAVE 46 adds `revealedMenus` + `pendingReveal` (rail waits; sim unlocks stay instant). Company crises track `corp.more.seen` via `fillDefaults` (no further SAVE bump).
+Tests that pin it: `horizon.test.ts`, `ge2.smoke.test.ts`, `arrival.test.ts`, `lateDepth.smoke.test.ts`, others that `expect(SAVE_VERSION).toBe(…)`. SAVE 47 adds late-depth aisle loop fields on `DepthState` (`cryoRide*`, `hungryDraft*`, `climateStarved*`, `bonded*`, `nurseryHauls`, `habitFacing*`, `treaty*`, `lastFacingScratches`). SAVE 46 added `revealedMenus` + `pendingReveal`.
 
 ### Adding a field
 

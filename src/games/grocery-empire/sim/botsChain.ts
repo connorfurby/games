@@ -8,6 +8,12 @@ import type { GameState } from './state'
 export function pushChainCampaign(s: GameState, cmds: Command[]): void {
   // Era 2 depth: match traits, flyer weeks, commissary, clear Penny locks / counter-flyer.
   if (s.era >= 2) {
+    // Restock when a regular is waiting — empty shelves floor stars at starsStart.
+    if (s.depth?.regulars?.activeId) {
+      if (can(s, { type: 'buyWholesale' }).ok) cmds.push({ type: 'buyWholesale' })
+      if (can(s, { type: 'unpack' }).ok) cmds.push({ type: 'unpack' })
+      if (can(s, { type: 'serveRegular' }).ok) cmds.push({ type: 'serveRegular' })
+    }
     if (s.depth?.rivalLockCat) {
       const cat = s.depth.rivalLockCat
       const facings = ['tomatoes', 'beans', 'soup', 'apples', 'greens', 'roots', 'milk', 'yogurt', 'cheese']

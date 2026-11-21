@@ -67,6 +67,18 @@ import { HUNGRY_LAWS } from './balance'
 import { isHungryMutatorId } from '../content/lateEras'
 import type { PrestigeMutatorId } from './state'
 import { log } from './helpers'
+import {
+  canDraftHungryLaw,
+  canReleaseBonded,
+  canRestockClimate,
+  canRideCryoBay,
+  draftHungryLaw,
+  releaseBonded,
+  restockClimate,
+  rideCryoBay,
+  type BondedReleaseKind,
+  type CryoRideClass,
+} from './systems/lateDepth'
 
 const ok: Check = { ok: true }
 const no = (reason: string): Check => ({ ok: false, reason })
@@ -114,6 +126,10 @@ type EraLateCmd =
   | Extract<Command, { type: 'rejectEnding' }>
   | Extract<Command, { type: 'clearPendingAccept' }>
   | Extract<Command, { type: 'confirmHungryLaws' }>
+  | Extract<Command, { type: 'rideCryoBay' }>
+  | Extract<Command, { type: 'draftHungryLaw' }>
+  | Extract<Command, { type: 'restockClimate' }>
+  | Extract<Command, { type: 'releaseBonded' }>
 
 type EraLateHandler<C extends EraLateCmd = EraLateCmd> = {
   can: (s: GameState, cmd: C) => Check
@@ -351,6 +367,44 @@ export const eraLateHandlers: {
       } else {
         log(s, `Hungry laws locked: ${mutators.join(', ')}.`, 'era')
       }
+    },
+  },
+  rideCryoBay: {
+    can: (s, cmd) => {
+      const cls = cmd.bargeClass
+      if (!isBargeClass(cls)) return no('Pick a barge class.')
+      const r = canRideCryoBay(s, cmd.facingId, cls as CryoRideClass)
+      return r ? no(r) : ok
+    },
+    run: (s, cmd) => {
+      rideCryoBay(s, cmd.facingId, cmd.bargeClass as CryoRideClass)
+    },
+  },
+  draftHungryLaw: {
+    can: (s, cmd) => {
+      const r = canDraftHungryLaw(s, cmd.law)
+      return r ? no(r) : ok
+    },
+    run: (s, cmd) => {
+      draftHungryLaw(s, cmd.law)
+    },
+  },
+  restockClimate: {
+    can: (s) => {
+      const r = canRestockClimate(s)
+      return r ? no(r) : ok
+    },
+    run: (s) => {
+      restockClimate(s)
+    },
+  },
+  releaseBonded: {
+    can: (s, cmd) => {
+      const r = canReleaseBonded(s, cmd.kind as BondedReleaseKind)
+      return r ? no(r) : ok
+    },
+    run: (s, cmd) => {
+      releaseBonded(s, cmd.kind as BondedReleaseKind)
     },
   },
 }

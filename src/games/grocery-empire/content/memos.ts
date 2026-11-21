@@ -13,6 +13,8 @@ import { COMPANY_MEMOS } from './corp/memos'
 import { HORIZON_MEMOS } from './horizonMemos'
 import { FLAVOR_MEMOS } from './flavorMemos'
 import { FLAVOR_MEMOS_MORE } from './flavorMemosMore'
+import { LATE_DEPTH_MEMOS } from './lateDepthMemos'
+import { LATE_DEPTH_MEMOS_MORE } from './lateDepthMemosMore'
 
 function starMemoBlock(s: GameState): string | null {
   if ((s.depth?.stars ?? 0) < DEPTH.starMemoFloor) {
@@ -1128,6 +1130,68 @@ export const MEMOS: MemoDef[] = [
     done: 'Universal Ration filed. Accept or Reject.',
   },
   {
+    id: 'cryo-bay-desk',
+    name: 'Cryo Bay Desk',
+    voice: 'Frost bricks leave the berth with a named facing.',
+    effect: 'Teaches cryo bay rides — Fleet rides count toward Era 6.',
+    era: 5,
+    cost: c(50_000, 800),
+    visible: (s) => s.era >= 5 && !!s.categories.cryo,
+    blocked: (s) =>
+      s.staff.some((m) => m.role === 'cryoTech') ? null : 'Hire a Cryo Tech first.',
+    run: (s) => {
+      unlockMenu(s, 'fleet')
+    },
+    done: 'Cryo Bay Desk open. Ride frost from Fleet.',
+  },
+  {
+    id: 'hold-draft-desk',
+    name: 'Hold Draft Desk',
+    voice: 'Hungry laws rewrite themselves while stars freeze.',
+    effect: 'Opens Hungry drafts at the Hold — Continue still wants stamps.',
+    era: 6,
+    cost: c(80_000, 1200),
+    visible: (s) => s.era >= 6 && !!s.categories.reclaim,
+    blocked: (s) =>
+      s.staff.some((m) => m.role === 'quartermaster' || m.role === 'lawRunner')
+        ? null
+        : 'Hire a Quartermaster or Law Runner.',
+    run: (s) => {
+      unlockMenu(s, 'fleet')
+    },
+    done: 'Hold Draft Desk stamped. Draft Hungry laws on Fleet.',
+  },
+  {
+    id: 'climate-stockroom',
+    name: 'Climate Stockroom',
+    voice: 'Guests empty the aisle; a stocked world fills it again.',
+    effect: 'Teaches climate restock from Planets after a guest starve.',
+    era: 7,
+    cost: c(200_000, 2000),
+    visible: (s) => s.era >= 7 && !!s.categories.climate,
+    run: (s) => {
+      unlockMenu(s, 'planets')
+    },
+    done: 'Climate Stockroom keyed. Restock from Planets.',
+  },
+  {
+    id: 'bonded-customs',
+    name: 'Bonded Customs Slip',
+    voice: 'A sealed crate waits on a stamp: spoil, tariff, or delay.',
+    effect: 'Teaches bonded release at Exchange after a stop settles.',
+    era: 8,
+    cost: c(400_000, 3000),
+    visible: (s) => s.era >= 8 && !!s.categories.bonded,
+    blocked: (s) =>
+      s.staff.some((m) => m.role === 'customsClerk' || m.role === 'broker')
+        ? null
+        : 'Hire a Customs Clerk or Broker.',
+    run: (s) => {
+      unlockMenu(s, 'exchange')
+    },
+    done: 'Bonded Customs Slip filed. Release from Exchange.',
+  },
+  {
     id: 'accept-exile',
     name: 'Accept Exile',
     voice: 'Another universe. Cosmetics keep. Appetite resets.',
@@ -1306,6 +1370,10 @@ export const MEMOS: MemoDef[] = [
 
   // Eras 7–12 — survey, freight, seed, signal, seal, the list
   ...HORIZON_MEMOS,
+
+  // Eras 5–12 aisle / dept / rival density (late-depth megaplan Phase 8)
+  ...LATE_DEPTH_MEMOS,
+  ...LATE_DEPTH_MEMOS_MORE,
 
   // Standing orders — repeatable operational ranks
   ...STANDING_ORDER_MEMOS,

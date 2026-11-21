@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MENUS } from '../../content/menus'
+import { LATE_UI_COPY } from '../../content/lateDepthUiCopy'
 import { HORIZON } from '../../sim/balance'
 import {
   NAMED_BY_ID,
@@ -211,6 +212,21 @@ export function CultivarPanel() {
             },
           ]
         : []),
+      ...(() => {
+        const clear = can(s, { type: 'clearHorizonRival', kind: 'verdant' })
+        return s.depth?.verdantTrait
+          ? [
+              {
+                key: 'clear-verdant',
+                label: 'Clear Verdant undercut',
+                coachId: 'cultivars-verdant',
+                disabled: !clear.ok,
+                title: gateTitle(clear, 'Lifts the Verdant trait undercut so nursery stops skimming.'),
+                onClick: () => dispatch({ type: 'clearHorizonRival', kind: 'verdant' }),
+              },
+            ]
+          : []
+      })(),
     ],
   }
 
@@ -253,6 +269,35 @@ export function CultivarPanel() {
               <strong>{pocket(h.seed, numberFormat)}</strong>
               <span>{s.era >= 9 ? `+${seedRate.toFixed(2)}/s` : 'Opens in Era 9'}</span>
             </p>
+            {s.categories.nursery || s.depth?.verdantTrait ? (
+              <div className="ge-chip-row" aria-label="Nursery depth" data-coach-id="cultivars-nursery">
+                {s.categories.nursery ? (
+                  <StatusChip
+                    tone={(s.depth?.nurseryHauls ?? 0) > 0 ? 'ready' : 'waiting'}
+                    title={LATE_UI_COPY['cultivars-nursery']?.tip}
+                  >
+                    Nursery hauls · {s.depth?.nurseryHauls ?? 0}
+                  </StatusChip>
+                ) : null}
+                {s.depth?.verdantTrait ? (
+                  <StatusChip
+                    tone="warn"
+                    title="Verdant undercuts this trait and skims nursery until you price-war."
+                  >
+                    Verdant · {s.depth.verdantTrait}
+                  </StatusChip>
+                ) : null}
+                {s.horizon?.bedLockedChore ? (
+                  <StatusChip tone="ready" title="Locked bed feeds Nursery hauls.">
+                    Bed locked · nursery can stock
+                  </StatusChip>
+                ) : s.categories.nursery ? (
+                  <StatusChip tone="waiting" title={LATE_UI_COPY['cultivars-nursery']?.tip}>
+                    Lock a bed for nursery
+                  </StatusChip>
+                ) : null}
+              </div>
+            ) : null}
             {bedLock || chaseLine ? (
               <p className="hz-note" role="status">
                 {bedLock ? (

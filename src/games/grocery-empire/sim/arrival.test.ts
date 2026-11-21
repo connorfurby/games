@@ -13,8 +13,8 @@ import { createInitialState } from './state'
 import { tickUnlocks } from './unlocks'
 
 describe('smooth arrivals (SAVE 46)', () => {
-  it('SAVE_VERSION is 46', () => {
-    expect(SAVE_VERSION).toBe(46)
+  it('SAVE_VERSION is 47', () => {
+    expect(SAVE_VERSION).toBe(47)
   })
 
   it('unlockMenu does not queue a spoken line per room', () => {

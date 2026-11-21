@@ -16,8 +16,14 @@ Defs in `content/depth/departments.ts`. Runtime: lead + specialists + policy. Se
 | Chain | 2 | Store Manager |
 | Cold | 3 | Plant Operator, coldDriver… |
 | Logistics | 4 | Dispatcher, liaison, purser |
-| Orbit | 5 | Pilot, steward, hullTech |
-| Survey | 7 | Uses annex surveyor + planogramClerk |
+| Orbit | 5 | Pilot, steward, hullTech, **cryoTech** |
+| Hold | 6 | quartermaster, stampClerk, lawRunner |
+| Survey | 7 | Annex surveyor + planogramClerk + **climateSteward** |
+| Exchange | 8 | Annex broker, stevedore, **customsClerk** |
+| Greenhouse | 9 | Annex grower, seasonHand, taster |
+| Relay | 10 | Annex translator, nightOperator, handler |
+| Embassy | 11 | Annex diplomat, minutesClerk, whip |
+| Endless | 12 | listKeeper, rehearsalClerk, mutationHand |
 
 Unstaffed → neglect floor / worse spoil / weaker layer pay.
 
@@ -66,6 +72,19 @@ One hard gate per era (counts + cooldowns + ETAs). Constants in `DEPTH` / `HORIZ
 | 4–6 | Exam holds / berth turnarounds / ration ledger stamps | Berth / Era 6 / Continue |
 | 7–9 | Climate neighbors (matching climate + shelf pull) / stop settlements / yield hauls | Era 8–10 |
 | 10–12 | Habit watches (posted agent locked; fail if mismatched) / clause seatings (hearing on each seat) / accept rehearsal (miss scratches a line) | Era 11–12 / Accept |
+
+**Late-depth aisle loops (SAVE 47):** `sim/systems/lateDepth.ts`. Each era 5–12 adds an aisle + dept + decision verb (see [14-late-depth-megaplan.md](14-late-depth-megaplan.md)).
+
+| Era | Verb | Notes |
+| --- | --- | --- |
+| 5 | `rideCryoBay` | Cryo Tech + cryo facing on a barge class; `FLEET.cryoRideNeed` gates Era 6 |
+| 6 | `draftHungryLaw` | Hold desk; drafts count toward Continue (`DEPTH.hungryDraftNeed`) |
+| 7 | `restockClimate` | Guest serve starves climate aisle; restock from a stocked world |
+| 8 | `releaseBonded` | Settle arms bonded pending; customs stamp picks spoil/tariff/delay |
+| 9 | bed→nursery | Locked season bed hauls nursery shelf stock |
+| 10 | habit→signalware | Posted habit locks a signalware facing |
+| 11 | treaty unlock/ban | Seated clause unlocks treaty facing; hearing can ban it |
+| 12 | Last Aisle scratch | Rehearsal miss scratches `facings.last` (List Keeper softens) |
 
 **Worlds trade-offs (SAVE 34):** the 7–9 ETAs are unchanged; what the wait *costs* changed.
 

@@ -13,6 +13,7 @@ import {
 import { setCampaignGlance } from '@/shared/saveGlance'
 import { AUTOSAVE_MS, DT, TICK_HZ } from './balance'
 import { can as canCmd, run as runCmd, type Check, type Command } from './commands'
+import { applyDevCheats } from './devCheats'
 import { settlePendingReveals } from './helpers'
 import { migrate } from './migrate'
 import { openUnpaused } from './pause'
@@ -237,6 +238,7 @@ export class GroceryEngine {
     const dt = DT * Math.max(0, this.state.speed) * this.softPauseMul
     if (!this.state.paused && dt > 0) {
       applyTick(this.state, dt)
+      applyDevCheats(this.state)
     }
     this.autosaveAcc += 1000 / TICK_HZ
     if (this.autosaveAcc >= AUTOSAVE_MS) {

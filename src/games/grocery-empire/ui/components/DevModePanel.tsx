@@ -19,7 +19,22 @@ import { money, qty } from '../format'
 import { nextGoal } from '../../content/goals'
 import { TREE_IDS, TREES } from '../../content/upgrades/types'
 import { STAT_IDS, STAT_INFO } from '../../content/upgrades/stats'
-import { DEV_FIELDS, devChain, devLoop, devRivals, devSet, devSetEra, devUpgrades, fastForward, type FFResult } from '../../sim/devTools'
+import {
+  DEV_CHEATS,
+  DEV_FIELDS,
+  devChain,
+  devFillAllPools,
+  devLoop,
+  devRivals,
+  devSet,
+  devSetEra,
+  devSyncProgress,
+  devUpgrades,
+  fastForward,
+  setDevCheat,
+  type DevCheatId,
+  type FFResult,
+} from '../../sim/devTools'
 import { demandBreakdown, salesBottleneck } from '../../sim/formulas'
 import { networkBreakdown, valueBreakdown } from '../../sim/systems/network'
 import { statTable } from '../../sim/systems/stats'
@@ -29,6 +44,7 @@ import { KitGallery } from '../kit/KitGallery'
 function DevPlay() {
   const { state: s, numberFormat } = useGame()
   const [msg, setMsg] = useState('')
+  const [, cheatTick] = useState(0)
   const stages = listDevStages()
   const act = (label: string, fn: () => void) => () => {
     fn()
@@ -76,10 +92,45 @@ function DevPlay() {
       </section>
 
       <section className="dv-block">
+        <h4>Cheats (stay on while testing)</h4>
+        <div className="dv-row">
+          {(
+            [
+              ['infiniteCash', '∞ Cash'],
+              ['infiniteAttention', '∞ Attention'],
+              ['infiniteIdeas', '∞ Ideas'],
+              ['infiniteRead', '∞ Read'],
+              ['infiniteHorizon', '∞ Survey/…'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`dv-btn${DEV_CHEATS[id as DevCheatId] ? ' is-on' : ''}`}
+              onClick={() => {
+                const next = !DEV_CHEATS[id]
+                setDevCheat(id, next)
+                cheatTick((n) => n + 1)
+                setMsg(`${label} ${next ? 'on' : 'off'}`)
+              }}
+            >
+              {label}
+            </button>
+          ))}
+          <button type="button" className="dv-btn" onClick={act('All pools filled', devFillAllPools)}>
+            Fill all pools
+          </button>
+        </div>
+      </section>
+
+      <section className="dv-block">
         <h4>Grant</h4>
         <div className="dv-row">
           <button type="button" className="dv-btn" onClick={act('+$1,000', () => devGrantCash(1000))}>
             +$1k
+          </button>
+          <button type="button" className="dv-btn" onClick={act('+$1e9', () => devGrantCash(1e9))}>
+            +$1B
           </button>
           <button
             type="button"
@@ -157,6 +208,14 @@ function DevPlay() {
       <section className="dv-block">
         <h4>Sandbox</h4>
         <div className="dv-row">
+          <button
+            type="button"
+            className="dv-btn"
+            title="Unlock menus, aisles, gate memos, and department staff for the current era — as if you played here."
+            onClick={act(`Era ${s.era} unlocks synced`, devSyncProgress)}
+          >
+            Sync unlocks to Era {s.era}
+          </button>
           <button type="button" className="dv-btn" onClick={act('Menus unlocked', devUnlockAllMenus)}>
             Unlock all menus
           </button>
@@ -320,13 +379,19 @@ function DevEdit() {
   return (
     <div className="dv">
       <section className="dv-block">
-        <h4>Era</h4>
+        <h4>Era (with natural unlocks)</h4>
+        <p className="dv-note">
+          Jumping an era opens the menus, aisles, gate memos, and department staff you would have by then — no memo shopping required.
+        </p>
         <div className="dv-row">
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((e) => (
             <button key={e} type="button" className={`dv-btn${s.era === e ? ' is-on' : ''}`} onClick={() => devSetEra(e)}>
               Era {e}
             </button>
           ))}
+          <button type="button" className="dv-btn" onClick={() => devSyncProgress()}>
+            Re-sync unlocks
+          </button>
         </div>
       </section>
       <section className="dv-block">

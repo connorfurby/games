@@ -12,8 +12,10 @@ import { SHIRT } from './shirts'
 const DESK: Record<HorizonRoleId, { label: string; menu: string }> = {
   surveyor: { label: 'Probe', menu: 'planets' },
   planogramClerk: { label: 'Shelf', menu: 'planets' },
+  climateSteward: { label: 'Climate', menu: 'planets' },
   broker: { label: 'Route', menu: 'exchange' },
   stevedore: { label: 'Dock', menu: 'exchange' },
+  customsClerk: { label: 'Customs', menu: 'exchange' },
   grower: { label: 'Beds', menu: 'cultivars' },
   seasonHand: { label: 'Chore', menu: 'cultivars' },
   taster: { label: 'Taste', menu: 'cultivars' },

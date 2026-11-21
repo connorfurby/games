@@ -23,6 +23,14 @@ const CAT_TINT: Record<CategoryId, string> = {
   privateLabel: '#c3aaf0',
   import: '#b89a6a',
   ration: '#9a8a6a',
+  cryo: '#6ec0d4',
+  reclaim: '#a87858',
+  climate: '#6cb89a',
+  bonded: '#b0a070',
+  nursery: '#8cbc6a',
+  signalware: '#7a8fd4',
+  treaty: '#c9a050',
+  last: '#d4a0c0',
 }
 
 const PORTRAIT_W = 360
@@ -37,8 +45,9 @@ export function FloorRoom() {
   const cap = Math.max(1, shelfCap(s))
   const backCap = Math.max(1, backroomCap(s))
   const bn = salesBottleneck(s)
-  const cats = CATEGORY_IDS.filter((c) => s.categories[c]).slice(0, 6)
+  const cats = CATEGORY_IDS.filter((c) => s.categories[c]).slice(0, 10)
   const perBay = Math.max(1, cap / Math.max(1, cats.length))
+  const bayStep = cats.length > 6 ? 30 : 48
   const unpackAmt = manualUnpackAmount(s)
   const price = shelfPrice(s, 'cans')
   const sold = s.rates.soldPerSec
@@ -117,7 +126,7 @@ export function FloorRoom() {
           return (
             <ShelfBay
               key={c}
-              x={200 + i * 48}
+              x={200 + i * bayStep}
               y={98}
               h={72}
               fill={n / perBay}

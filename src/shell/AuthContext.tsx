@@ -12,7 +12,7 @@ import type { Session, User } from '@supabase/supabase-js'
 import { museumStore } from '@/games/grocery-empire/ui/museum/store'
 import { flushNow, hydrateForUser, setSyncUser, signOutClear, subscribeHydrate } from '@/shared/cloudSync'
 import type { ProfileRow } from '@/shared/database.types'
-import { getSupabase, supabaseConfigured } from '@/shared/supabase'
+import { accountsEnabled, getSupabase } from '@/shared/supabase'
 import { social } from './social/backend'
 import { DEMO_ME, ensureDemoMe } from './social/demoBackend'
 import type { ProfilePatch } from './social/model'
@@ -65,7 +65,8 @@ async function fetchProfile(userId: string): Promise<ProfileRow | null> {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const local = !supabaseConfigured
+  // Localhost (and builds without Supabase) always play as a guest — no Google gate.
+  const local = !accountsEnabled()
   const [ready, setReady] = useState(local)
   const [session, setSession] = useState<Session | null>(local ? LOCAL_SESSION : null)
   const [profile, setProfile] = useState<ProfileRow | null>(() => {
@@ -108,6 +109,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    if (local) {
+      setReady(true)
+      setSavesReady(true)
+      setSyncUser(null)
+      return
+    }
+
     const sb = getSupabase()
     if (!sb) {
       setReady(true)
@@ -158,7 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelled = true
       sub.subscription.unsubscribe()
     }
-  }, [])
+  }, [local])
 
   const signInWithGoogle = useCallback(async () => {
     const sb = getSupabase()
@@ -224,7 +232,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthCtx>(
     () => ({
-      configured: supabaseConfigured,
+      // True only when Google / cloud can actually run (not localhost).
+      configured: accountsEnabled(),
       local,
       needsOnboarding,
       ready,

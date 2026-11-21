@@ -8,12 +8,23 @@ import { UPGRADES } from '../content/upgrades'
 import { RIVALS } from '../content/rivals'
 import { campaignCommands } from './bots'
 import { can, run } from './commands'
+import { applyDevCheats, DEV_CHEATS, setDevCheatFlag, type DevCheatId } from './devCheats'
+import { applyNaturalEraProgress } from './devProgress'
 import { engine } from './engine'
-import { log, setEra, unlockMenu } from './helpers'
+import { attentionCap } from './formulas'
+import { log, unlockMenu } from './helpers'
 import { repair } from './invariants'
 import { isDevSave } from './saveKey'
 import type { GameState } from './state'
 import { applyTick } from './tick'
+
+export { applyDevCheats, DEV_CHEATS, type DevCheatId }
+
+export function setDevCheat(id: DevCheatId, on: boolean) {
+  setDevCheatFlag(id, on)
+  if (on && isDevSave()) applyDevCheats(engine.getState())
+  engine.notify()
+}
 
 export interface DevLoopState {
   autopilot: boolean
@@ -89,6 +100,7 @@ function step() {
     applyTick(s, 1)
     if (loop.autopilot && i % 2 === 0) botStep(s)
   }
+  applyDevCheats(s)
   if (extra > 0) repair(s)
   engine.notify()
   emit()
@@ -228,11 +240,38 @@ export function devSet(field: DevField, v: number) {
 
 export function devSetEra(era: number) {
   mutate((s) => {
-    const e = Math.max(0, Math.min(12, Math.floor(era)))
-    if (e > s.era) setEra(s, e)
-    else s.era = e
-    s.chapterQueue = []
-  }, `era → ${era}`)
+    applyNaturalEraProgress(s, era)
+    applyDevCheats(s)
+  }, `era → ${era} (natural unlocks)`)
+}
+
+/** Re-apply menus / memos / depts for the current era without changing it. */
+export function devSyncProgress() {
+  mutate((s) => {
+    applyNaturalEraProgress(s, s.era)
+    applyDevCheats(s)
+  }, 'synced unlocks to current era')
+}
+
+export function devFillAllPools() {
+  mutate((s) => {
+    s.cash = Math.max(s.cash, 1e24)
+    s.compute.unlocked = true
+    s.compute.attention = Math.max(attentionCap(s), 1e6)
+    s.compute.ideasUnlocked = true
+    s.compute.ideas = Math.max(s.compute.ideas, 1e5)
+    s.read = Math.max(s.read, 1e5)
+    s.politics.capital = Math.max(s.politics.capital, 1e5)
+    s.fuel = Math.max(s.fuel, 1e5)
+    s.control = Math.max(s.control, 1e5)
+    if (s.horizon) {
+      s.horizon.survey = Math.max(s.horizon.survey, 1e5)
+      s.horizon.freight = Math.max(s.horizon.freight, 1e5)
+      s.horizon.seed = Math.max(s.horizon.seed, 1e5)
+      s.horizon.signal = Math.max(s.horizon.signal, 1e5)
+      s.horizon.seal = Math.max(s.horizon.seal, 1e5)
+    }
+  }, 'all pools filled')
 }
 
 export function devUpgrades(mode: 'max' | 'half' | 'reset', tree?: string) {

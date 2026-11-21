@@ -1,4 +1,5 @@
 import type { GameState } from '../sim/state'
+import { LATE_DEPTH_VENTURES } from './lateDepthVentures'
 import { SEASON_WANTS, type TraitId } from './horizon/cultivars'
 import { cateringAvailable, commodityDeskAvailable, ghostKitchenAvailable } from './era2'
 
@@ -366,6 +367,8 @@ export const VENTURES: VentureDef[] = [
     storeSec: 600,
     available: (s) => s.era >= 12,
   },
+  ...LATE_DEPTH_VENTURES,
+
 ]
 
 const VENTURE_FORKS: Record<string, NonNullable<VentureDef['policies']>> = {

@@ -9,6 +9,12 @@ export { annexSeatCap } from './staffAnnex'
 import { valueMul } from './systems/network'
 import { freshWaySpoilMul, tunnelFreshAgeMul } from './systems/cold'
 import { rivalDemandMul } from './systems/rivals'
+import {
+  climatePullMul,
+  habitFacingPullMul,
+  reclaimAgeMul,
+  treatyPullMul,
+} from './systems/lateDepth'
 import { statCut, statMul } from './systems/stats'
 import { buildVariantMul } from '../content/builds'
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../content/categories'
@@ -259,7 +265,11 @@ export function facingPullMul(s: GameState, cat: CategoryId) {
   const base = featuredFacing(s, cat)?.pullMul ?? DEPTH.facingPullDefault
   const ban = s.depth?.climateFacingBan
   const banned = !!ban && ban.cat === cat && ban.until > s.time && s.depth?.facings?.[cat] === ban.tag
-  return banned ? base * climateBanPullMul(s) : base
+  let mul = banned ? base * climateBanPullMul(s) : base
+  if (cat === 'climate') mul *= climatePullMul(s)
+  if (cat === 'treaty') mul *= treatyPullMul(s)
+  if (cat === 'signalware') mul *= habitFacingPullMul(s, cat, s.depth?.facings?.signalware)
+  return mul
 }
 
 export function facingMarginMul(s: GameState, cat: CategoryId) {
@@ -267,7 +277,9 @@ export function facingMarginMul(s: GameState, cat: CategoryId) {
 }
 
 export function facingSpoilMul(s: GameState, cat: CategoryId) {
-  return featuredFacing(s, cat)?.spoilMul ?? 1
+  let mul = featuredFacing(s, cat)?.spoilMul ?? 1
+  if (cat === 'reclaim') mul *= reclaimAgeMul(s)
+  return mul
 }
 
 export function unitCost(s: GameState, cat: CategoryId, supplier: SupplierId = s.supplier) {

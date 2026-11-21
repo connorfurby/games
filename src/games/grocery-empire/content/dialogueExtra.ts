@@ -1,6 +1,8 @@
 import type { SpeakerId } from '../art/cast'
 import type { DialogueLine } from './dialogue'
 import { HORIZON_DIALOGUE, type HorizonSpeaker } from './horizon/dialogue'
+import { LATE_DEPTH_DIALOGUE } from './lateDepthDialogue'
+import { LATE_DEPTH_DIALOGUE_MORE } from './lateDepthDialogueMore'
 import type { GameState } from '../sim/state'
 
 /**
@@ -849,4 +851,6 @@ export const EXTRA_DIALOGUE: DialogueLine[] = [
   ...COLD_POLITICS_MORE,
   ...LATE_MORE,
   ...HORIZON_LINES,
+  ...LATE_DEPTH_DIALOGUE,
+  ...LATE_DEPTH_DIALOGUE_MORE,
 ]

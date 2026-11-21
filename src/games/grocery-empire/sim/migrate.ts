@@ -663,6 +663,42 @@ function mergeDepth(raw: unknown): DepthState {
     CATEGORY_IDS.includes(ban.cat as CategoryId)
       ? { tag: ban.tag, cat: ban.cat as CategoryId, until: Math.max(0, num(ban.until, 0)) }
       : null
+  // SAVE 47: late-depth aisle loops
+  base.cryoRidesDone = Math.max(0, Math.floor(num(raw.cryoRidesDone, 0)))
+  base.cryoRide =
+    isObject(raw.cryoRide) &&
+    typeof raw.cryoRide.facingId === 'string' &&
+    typeof raw.cryoRide.bargeClass === 'string'
+      ? {
+          facingId: raw.cryoRide.facingId,
+          bargeClass: raw.cryoRide.bargeClass,
+          until: Math.max(0, num(raw.cryoRide.until, 0)),
+        }
+      : null
+  base.hungryDrafts = Math.max(0, Math.floor(num(raw.hungryDrafts, 0)))
+  base.hungryDraftUntil = Math.max(0, num(raw.hungryDraftUntil, 0))
+  base.climateStarvedUntil = Math.max(0, num(raw.climateStarvedUntil, 0))
+  base.climateRestocks = Math.max(0, Math.floor(num(raw.climateRestocks, 0)))
+  base.bondedReleases = Math.max(0, Math.floor(num(raw.bondedReleases, 0)))
+  base.bondedPending =
+    isObject(raw.bondedPending) &&
+    (raw.bondedPending.kind === 'spoil' ||
+      raw.bondedPending.kind === 'tariff' ||
+      raw.bondedPending.kind === 'delay')
+      ? { kind: raw.bondedPending.kind }
+      : null
+  base.nurseryHauls = Math.max(0, Math.floor(num(raw.nurseryHauls, 0)))
+  base.habitFacingLocks = Math.max(0, Math.floor(num(raw.habitFacingLocks, 0)))
+  base.habitFacingLock =
+    isObject(raw.habitFacingLock) && typeof raw.habitFacingLock.facingId === 'string'
+      ? {
+          facingId: raw.habitFacingLock.facingId,
+          until: Math.max(0, num(raw.habitFacingLock.until, 0)),
+        }
+      : null
+  base.treatyUnlocks = Math.max(0, Math.floor(num(raw.treatyUnlocks, 0)))
+  base.treatyBanUntil = Math.max(0, num(raw.treatyBanUntil, 0))
+  base.lastFacingScratches = Math.max(0, Math.floor(num(raw.lastFacingScratches, 0)))
   if (isObject(raw.deptEverStaffed)) {
     for (const [id, on] of Object.entries(raw.deptEverStaffed)) {
       if (typeof on === 'boolean') base.deptEverStaffed[id] = on

@@ -35,7 +35,8 @@ describe('annex seats', () => {
   it('floor roles and annex roles draw from separate pools', () => {
     const s = team(12)
     expect(annexSeatCap(s)).toBe(LATE.annexSeatsBase)
-    const roles = ['surveyor', 'broker', 'grower', 'taster'] as const
+    // SAVE 47: annex base seats 6 (climate steward + customs clerk).
+    const roles = ['surveyor', 'broker', 'grower', 'taster', 'climateSteward', 'customsClerk'] as const
     for (const role of roles) {
       expect(run(s, { type: 'hire', role }).ok).toBe(true)
     }
@@ -228,8 +229,12 @@ describe('venture forks that used to be flavor', () => {
 
 describe('horizon rivals', () => {
   it('open on their era and not before', () => {
-    const s = team(6)
+    const s = team(5)
     tickRivals(s)
+    expect(s.rivals.hullwake).toBeUndefined()
+    s.era = 6
+    tickRivals(s)
+    expect(s.rivals.hullwake).toBeTruthy()
     expect(s.rivals.drift).toBeUndefined()
     s.era = 7
     tickRivals(s)
@@ -245,10 +250,10 @@ describe('horizon rivals', () => {
     expect(s.rivals.static).toBeUndefined()
     s.era = 12
     tickRivals(s)
-    for (const id of ['drift', 'keelmark', 'verdant', 'static', 'concord', 'ration']) {
+    for (const id of ['hullwake', 'drift', 'keelmark', 'verdant', 'static', 'concord', 'ration']) {
       expect(s.rivals[id]).toBeTruthy()
     }
-    expect(RIVALS).toHaveLength(10)
+    expect(RIVALS).toHaveLength(11)
   })
 
   it('price follows revenue for horizon chains and buying Ration earns the feat relic', async () => {
